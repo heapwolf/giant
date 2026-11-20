@@ -1,6 +1,8 @@
 {
+  "name": "giant",
   "type": "module",
   "version": "2.0.0",
+  "main": "index.js",
   "scripts": {
     "start:todomvc": "node test/todomvc/server.js",
     "start:hn": "node test/hn/server.js",

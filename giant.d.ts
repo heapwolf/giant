@@ -1,7 +1,7 @@
 /**
  * GIANT.JS
- * Build Date: 2026-11-07T18:17:15.708Z
- * Integrity: sha256-9f180e149349c34e421d14d09172ca0e1c9bac4e988075b6a67b50ea6dcefff6
+ * Build Date: 2026-11-20T16:04:27.485Z
+ * Integrity: sha256-cacea3c5ed0956bb452e4a93ab0cebb63389e56ddd01dffc2595ac0523b8b050
  */
 
 /** Design-system attributes, generated from giant.css. */

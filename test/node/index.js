@@ -144,6 +144,9 @@ test('GIANT.JS Server-Side Rendering (SSR) Test Suite', async (t) => {
       '<a>Link</a>',
       'Dangerous URLs with leading spaces should be stripped'
     );
+    for (const href of ['java\tscript:alert(1)', 'java\nscript:alert(1)', 'jav\r\nascript:alert(1)', '\x01javascript:alert(1)', '\x00 JavaScript:alert(1)']) {
+      assert.equal(a({ href }, 'Link').toString(), '<a>Link</a>', `javascript: URL with ${JSON.stringify(href)} should be stripped`);
+    }
     assert.equal(
       div({ style: 'expression(alert(1))' }).toString(),
       '<div></div>',

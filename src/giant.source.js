@@ -68,7 +68,8 @@ const svgTags = new Set(['svg', 'path', 'polyline', 'rect', 'circle', 'g', 'line
 const isSvgTag = t => svgTags.has(t);
 const safeAttr = /^[a-zA-Z_:-][\w:.-]*$/;
 const urlAttrs = /^(href|src|xlink:href|formaction|action|poster|data)$/i;
-const dangerousUrl = /^\s*javascript:/i;
+// As a browser reads a URL: leading controls and spaces dropped, tabs and newlines removed anywhere.
+const dangerousUrl = v => /^javascript:/i.test(String(v).replace(/[\t\n\r]/g, '').replace(/^[\x00-\x20]+/, ''));
 const parseClass = (c) => Array.isArray(c) ? c.flat(Infinity).filter(Boolean).join(' ') : c;
 
 // Allowed style-* values, generated from giant.css by giant.compiler.js.
@@ -127,7 +128,7 @@ const createVNode = (_type, attributes = {}, children = [], node = null) => ({
       .filter(([k, v]) => typeof v !== 'function' && !ignoredAttrs.has(k) && v !== false && v != null)
       .map(([k, v]) => {
         const kLower = k.toLowerCase();
-        if (!safeAttr.test(k) || kLower === 'srcdoc' || kLower.startsWith('on') || (urlAttrs.test(k) && dangerousUrl.test(String(v)))) return '';
+        if (!safeAttr.test(k) || kLower === 'srcdoc' || kLower.startsWith('on') || (urlAttrs.test(k) && dangerousUrl(v))) return '';
 
         if (k === 'style') {
           if (typeof v === 'string' && isDangerousCss(v)) return '';
@@ -356,7 +357,7 @@ const patch = (el, vnode) => {
       if (!safeAttr.test(k)) continue;
       if (k.toLowerCase() === 'srcdoc') continue;
       if (k.toLowerCase().startsWith('on') && typeof v === 'string') continue;
-      if (urlAttrs.test(k) && dangerousUrl.test(String(v))) continue;
+      if (urlAttrs.test(k) && dangerousUrl(v)) continue;
       if (k === 'style' && typeof v === 'string' && isDangerousCss(v)) continue;
 
       if (v === false || v == null) {

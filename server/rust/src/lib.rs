@@ -393,11 +393,77 @@ fn safe_attr(key: &str) -> bool {
             .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | ':' | '.' | '-'))
 }
 
-fn dangerous_url_attr(key: &str, value: &str) -> bool {
-    matches!(
-        key.to_ascii_lowercase().as_str(),
-        "href" | "src" | "xlink:href" | "formaction" | "action" | "poster" | "data"
-    ) && value.trim_start().to_ascii_lowercase().starts_with("javascript:")
+fn dangerous_attr(key: &str, value: &str) -> bool {
+    match key.to_ascii_lowercase().as_str() {
+        "href" | "src" | "xlink:href" | "formaction" | "action" | "poster" | "data" => {
+            url_start(value).starts_with("javascript:")
+        }
+        "style" => dangerous_css(value),
+        _ => false,
+    }
+}
+
+/// The first bytes of a URL as a browser reads it, in lower case: leading
+/// controls and spaces dropped, tabs and newlines removed anywhere.
+fn url_start(value: &str) -> String {
+    value
+        .trim_start_matches(|c: char| c <= ' ')
+        .chars()
+        .filter(|c| !matches!(c, '\t' | '\n' | '\r'))
+        .take(11)
+        .collect::<String>()
+        .to_ascii_lowercase()
+}
+
+/// CSS that can run script or load more: giant.js's isDangerousCss. Comments,
+/// escapes (`j\61vascript`) and whitespace are taken out before looking.
+fn dangerous_css(css: &str) -> bool {
+    let bytes = css.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+
+    while i < bytes.len() {
+        let c = bytes[i];
+
+        if c == b'/' && bytes.get(i + 1) == Some(&b'*') {
+            i = css[i + 2..].find("*/").map_or(bytes.len(), |j| i + 2 + j + 2);
+            continue;
+        }
+
+        if c == b'\\' && i + 1 < bytes.len() {
+            let mut j = i + 1;
+            let mut v: u32 = 0;
+
+            while j < bytes.len() && j < i + 7 && bytes[j].is_ascii_hexdigit() {
+                v = v * 16 + (bytes[j] as char).to_digit(16).unwrap();
+                j += 1;
+            }
+
+            if j > i + 1 {
+                if bytes.get(j).is_some_and(u8::is_ascii_whitespace) {
+                    j += 1;
+                }
+                if v < 128 {
+                    out.push((v as u8).to_ascii_lowercase());
+                }
+                i = j;
+            } else {
+                out.push(bytes[i + 1].to_ascii_lowercase());
+                i += 2;
+            }
+            continue;
+        }
+
+        if !c.is_ascii_whitespace() {
+            out.push(c.to_ascii_lowercase());
+        }
+        i += 1;
+    }
+
+    let t = String::from_utf8_lossy(&out);
+    ["expression(", "@import", "-moz-binding", "javascript:", "vbscript:"]
+        .iter()
+        .any(|needle| t.contains(needle))
 }
 
 fn void_element(tag: &str) -> bool {
@@ -456,7 +522,7 @@ impl fmt::Display for Element {
                     write!(f, " {key}")?;
                 }
                 AttrValue::Text(value) => {
-                    if dangerous_url_attr(key, value) {
+                    if dangerous_attr(key, value) {
                         continue;
                     }
 
@@ -929,6 +995,41 @@ mod tests {
         assert!(rendered.contains(r#"--custom="var""#));
         assert!(!rendered.contains("invalid="));
         assert!(!rendered.contains(">onclick"));
+    }
+
+    #[test]
+    fn javascript_urls_with_hidden_characters_are_stripped() {
+        for href in [
+            "java\tscript:alert(1)",
+            "java\nscript:alert(1)",
+            "jav\r\nascript:alert(1)",
+            "\u{1}javascript:alert(1)",
+            "\u{0} JavaScript:alert(1)",
+        ] {
+            assert_eq!(VNode::element("a").attr("href", href).to_string(), "<a></a>");
+        }
+    }
+
+    #[test]
+    fn dangerous_css_is_stripped() {
+        for style in [
+            "width: expression(alert(1))",
+            r"background: url(j\61 vascript:x)",
+            "background: url(java/**/script:x)",
+            "@IMPORT 'x.css'",
+            "-moz-binding: url(x)",
+        ] {
+            assert_eq!(VNode::element("div").attr("style", style).to_string(), "<div></div>");
+        }
+
+        assert_eq!(
+            VNode::element("div").attr("style", "color: red").to_string(),
+            r#"<div style="color: red"></div>"#
+        );
+        assert!(VNode::element("div")
+            .attr("style", r"x: \0 \110000 \")
+            .to_string()
+            .contains("style="));
     }
 
     #[test]

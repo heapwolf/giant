@@ -1,7 +1,7 @@
 /**
  * GIANT.JS
- * Build Date: 2026-11-07T18:17:15.708Z
- * Integrity: sha256-9f180e149349c34e421d14d09172ca0e1c9bac4e988075b6a67b50ea6dcefff6
+ * Build Date: 2026-11-20T16:04:27.485Z
+ * Integrity: sha256-cacea3c5ed0956bb452e4a93ab0cebb63389e56ddd01dffc2595ac0523b8b050
  */
 /**
  * # GIANT.JS BEST PRACTICES
@@ -73,7 +73,8 @@ const svgTags = new Set(['svg', 'path', 'polyline', 'rect', 'circle', 'g', 'line
 const isSvgTag = t => svgTags.has(t);
 const safeAttr = /^[a-zA-Z_:-][\w:.-]*$/;
 const urlAttrs = /^(href|src|xlink:href|formaction|action|poster|data)$/i;
-const dangerousUrl = /^\s*javascript:/i;
+// As a browser reads a URL: leading controls and spaces dropped, tabs and newlines removed anywhere.
+const dangerousUrl = v => /^javascript:/i.test(String(v).replace(/[\t\n\r]/g, '').replace(/^[\x00-\x20]+/, ''));
 const parseClass = (c) => Array.isArray(c) ? c.flat(Infinity).filter(Boolean).join(' ') : c;
 
 // Allowed style-* values, generated from giant.css by giant.compiler.js.
@@ -132,7 +133,7 @@ const createVNode = (_type, attributes = {}, children = [], node = null) => ({
       .filter(([k, v]) => typeof v !== 'function' && !ignoredAttrs.has(k) && v !== false && v != null)
       .map(([k, v]) => {
         const kLower = k.toLowerCase();
-        if (!safeAttr.test(k) || kLower === 'srcdoc' || kLower.startsWith('on') || (urlAttrs.test(k) && dangerousUrl.test(String(v)))) return '';
+        if (!safeAttr.test(k) || kLower === 'srcdoc' || kLower.startsWith('on') || (urlAttrs.test(k) && dangerousUrl(v))) return '';
 
         if (k === 'style') {
           if (typeof v === 'string' && isDangerousCss(v)) return '';
@@ -361,7 +362,7 @@ const patch = (el, vnode) => {
       if (!safeAttr.test(k)) continue;
       if (k.toLowerCase() === 'srcdoc') continue;
       if (k.toLowerCase().startsWith('on') && typeof v === 'string') continue;
-      if (urlAttrs.test(k) && dangerousUrl.test(String(v))) continue;
+      if (urlAttrs.test(k) && dangerousUrl(v)) continue;
       if (k === 'style' && typeof v === 'string' && isDangerousCss(v)) continue;
 
       if (v === false || v == null) {

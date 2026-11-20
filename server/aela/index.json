@@ -1,0 +1,6 @@
+{
+  "name": "giant-ssr",
+  "version": "0.1.0",
+  "description": "Render GIANT markup on a server, in Aela",
+  "entry": "main.ae"
+}

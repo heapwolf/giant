@@ -1,0 +1,349 @@
+//! ```ae
+//! import { p, attr, text, render } from "giant.ae";
+//!
+//! let lead = p(attr("class", "lead"), text("hi & bye"));
+//! println(render(&lead));      // <p class="lead">hi &amp; bye</p>
+//! ```
+//!
+//! Each tag is a function. It takes attributes and children in one list,
+//! checked when it compiles: only a Part goes in it, and a tag without
+//! children (`br`, `img`, `meta`, ...) takes only attributes.
+//!
+//! Text and attribute values are escaped, unsafe attributes (event handlers,
+//! GIANT's own `state`, `on`, `emit`, `srcdoc`, `javascript:` URLs) are left
+//! out and so is a component whose name is not a tag's. `raw` is written as
+//! it is (obviously yolo).
+
+import str from "std/string";
+
+/// what goes in an element: an attribute or a child
+export interface Part {
+    fn write(self: &Self, mut b: &str::Builder) -> void;
+}
+
+/// `key="value"`, or a bare `key` when value is none
+export struct Attr {
+    key: string;
+    value: string? = none;
+}
+
+struct El {
+    name: string;
+    attrs: Attr[] = [];
+    parts: Part[] = [];
+    empty: bool = false;
+}
+
+struct Text { v: string; }
+struct Raw { html: string; }
+struct Fragment { parts: Part[]; }
+
+export fn attr(key: string, value: string) -> Attr { return Attr { key, value }; }
+
+/// a bare `key` when on; when off, an attribute with no name, which is left out
+export fn flag(key: string, on: bool) -> Attr { return match (on) { true => Attr { key }, false => Attr { key: "" } }; }
+
+export fn text(v: string) -> Part { return Text { v }; }
+
+/// html written as it is, not escaped
+export fn raw(html: string) -> Part { return Raw { html }; }
+
+export fn fragment(...parts: Part[]) -> Part { return Fragment { parts }; }
+
+/// a GIANT component's host element: `ui-<name>`, lower case, `_` as `-`
+export fn component(name: string, ...parts: Part[]) -> Part {
+    return El { name: "ui-\(str::replace(str::to_lower(name), "_", "-"))", parts };
+}
+
+export fn render(n: &Part) -> string {
+    var b = str::Builder {};
+    n.write(mut &b);
+    return b.to_string();
+}
+
+impl Attr as Part {
+    /// nothing: an element writes its attributes in its opening tag
+    fn write(self: &Attr, mut b: &str::Builder) -> void {}
+}
+
+impl Text as Part { fn write(self: &Text, mut b: &str::Builder) -> void { escape(mut &*b, self.v); } }
+impl Raw as Part { fn write(self: &Raw, mut b: &str::Builder) -> void { b.add(self.html); } }
+
+impl Fragment as Part {
+    fn write(self: &Fragment, mut b: &str::Builder) -> void {
+        for (let i: i64 in 0..self.parts.len) { self.parts[i].write(mut &*b); }
+    }
+}
+
+impl El as Part {
+    fn write(self: &El, mut b: &str::Builder) -> void {
+        if (!name_ok(self.name, false)) { return; }
+        b.add("<\(self.name)");
+        for (let i: i64 in 0..self.attrs.len) { write_attr(mut &*b, &self.attrs[i]); }
+        for (let i: i64 in 0..self.parts.len) {
+            match (&self.parts[i]) { a: Attr => { write_attr(mut &*b, &a); }, _ => {} }
+        }
+        b.add(">");
+        if (self.empty) { return; }
+        for (let i: i64 in 0..self.parts.len) { self.parts[i].write(mut &*b); }
+        b.add("</\(self.name)>");
+    }
+}
+
+fn write_attr(mut b: &str::Builder, a: &Attr) -> void {
+    if (!attr_ok(a)) { return; }
+    b.add(" \(a.key)");
+    if (let v = a.value) { b.add("=\""); escape(mut &*b, v); b.add("\""); }
+}
+
+fn escape(mut b: &str::Builder, s: string) -> void {
+    for (let c: u8 in s) {
+        match (c) {
+            '&' => { b.add("&amp;"); },
+            '<' => { b.add("&lt;"); },
+            '>' => { b.add("&gt;"); },
+            '"' => { b.add("&quot;"); },
+            '\'' => { b.add("&#39;"); },
+            _ => { b.add_byte(c); },
+        }
+    }
+}
+
+/// letters, digits, `-`, `:`, `_` (and `.` in an attribute's name)
+fn name_ok(s: string, dot: bool) -> bool {
+    if (s.len == 0) { return false; }
+    for (let c: u8 in s) {
+        if (!str::is_ascii_alnum(c) && c != '-' && c != ':' && c != '_' && !(dot && c == '.')) { return false; }
+    }
+    return true;
+}
+
+fn attr_ok(a: &Attr) -> bool {
+    if (!name_ok(a.key, true) || str::is_ascii_digit(a.key[0]) || a.key[0] == '.') { return false; }
+    let key = str::to_lower(a.key);
+    if (str::starts_with(key, "on")) { return false; }
+    match (key) {
+        "state" | "emit" | "srcdoc" => { return false; },
+        "href" | "src" | "xlink:href" | "formaction" | "action" | "poster" | "data" => {
+            return !str::starts_with(url_start(a.value ?? ""), "javascript:");
+        },
+        "style" => { return !bad_css(a.value ?? ""); },
+        _ => { return true; },
+    }
+}
+
+/// the first bytes of a URL as a browser reads it, in lower case: leading
+/// controls and spaces dropped, tabs and newlines removed anywhere
+fn url_start(v: string) -> string {
+    var b = str::Builder {};
+    for (let c: u8 in v) {
+        if (b.len() == 11) { break; }
+        if (c == '\t' || c == '\n' || c == '\r' || (b.len() == 0 && c <= ' ')) { continue; }
+        b.add_byte(lower(c));
+    }
+    return b.to_string();
+}
+
+/// CSS that can run script or load more: giant.js's isDangerousCss. Comments,
+/// escapes (`j\61vascript`) and spaces are taken out before looking
+fn bad_css(s: string) -> bool {
+    var b = str::Builder {};
+    var i: i64 = 0;
+    while (i < s.len) {
+        let c = s[i];
+        if (c == '/' && i + 1 < s.len && s[i + 1] == '*') {
+            i = (str::find_from(s, "*/", i + 2) ?? (s.len - 2)) + 2;
+            continue;
+        }
+        if (c == '\\' && i + 1 < s.len) {
+            var j = i + 1;
+            var v: i64 = 0;
+            while (j < s.len && j < i + 7 && hex(s[j]) >= 0) { v = v * 16 + hex(s[j]); j += 1; }
+            if (j > i + 1) {
+                if (j < s.len && str::is_ascii_space(s[j])) { j += 1; }
+                if (v < 128) { b.add_byte(lower(v as u8)); }
+                i = j;
+            } else {
+                b.add_byte(lower(s[i + 1]));
+                i += 2;
+            }
+            continue;
+        }
+        if (!str::is_ascii_space(c)) { b.add_byte(lower(c)); }
+        i += 1;
+    }
+    let t = b.to_string();
+    return str::contains(t, "expression(") || str::contains(t, "@import") || str::contains(t, "-moz-binding")
+        || str::contains(t, "javascript:") || str::contains(t, "vbscript:");
+}
+
+fn lower(c: u8) -> u8 { if (c >= 'A' && c <= 'Z') { return c + 32; } return c; }
+
+fn hex(c: u8) -> i64 {
+    match (c) {
+        '0'..='9' => { return (c - '0') as i64; },
+        'a'..='f' => { return (c - 'a') as i64 + 10; },
+        'A'..='F' => { return (c - 'A') as i64 + 10; },
+        _ => { return -1; },
+    }
+}
+
+// ---- tags (`<text>` is `svg_text`, `<main>` is `main_tag`: `text` and `main` are taken)
+
+export fn a(...parts: Part[]) -> Part { return El { name: "a", parts }; }
+export fn abbr(...parts: Part[]) -> Part { return El { name: "abbr", parts }; }
+export fn address(...parts: Part[]) -> Part { return El { name: "address", parts }; }
+export fn area(...attrs: Attr[]) -> Part { return El { name: "area", attrs, empty: true }; }
+export fn article(...parts: Part[]) -> Part { return El { name: "article", parts }; }
+export fn aside(...parts: Part[]) -> Part { return El { name: "aside", parts }; }
+export fn audio(...parts: Part[]) -> Part { return El { name: "audio", parts }; }
+export fn b(...parts: Part[]) -> Part { return El { name: "b", parts }; }
+export fn base(...attrs: Attr[]) -> Part { return El { name: "base", attrs, empty: true }; }
+export fn bdi(...parts: Part[]) -> Part { return El { name: "bdi", parts }; }
+export fn bdo(...parts: Part[]) -> Part { return El { name: "bdo", parts }; }
+export fn blockquote(...parts: Part[]) -> Part { return El { name: "blockquote", parts }; }
+export fn body(...parts: Part[]) -> Part { return El { name: "body", parts }; }
+export fn br(...attrs: Attr[]) -> Part { return El { name: "br", attrs, empty: true }; }
+export fn button(...parts: Part[]) -> Part { return El { name: "button", parts }; }
+export fn canvas(...parts: Part[]) -> Part { return El { name: "canvas", parts }; }
+export fn caption(...parts: Part[]) -> Part { return El { name: "caption", parts }; }
+export fn cite(...parts: Part[]) -> Part { return El { name: "cite", parts }; }
+export fn code(...parts: Part[]) -> Part { return El { name: "code", parts }; }
+export fn col(...attrs: Attr[]) -> Part { return El { name: "col", attrs, empty: true }; }
+export fn colgroup(...parts: Part[]) -> Part { return El { name: "colgroup", parts }; }
+export fn data(...parts: Part[]) -> Part { return El { name: "data", parts }; }
+export fn datalist(...parts: Part[]) -> Part { return El { name: "datalist", parts }; }
+export fn dd(...parts: Part[]) -> Part { return El { name: "dd", parts }; }
+export fn del(...parts: Part[]) -> Part { return El { name: "del", parts }; }
+export fn details(...parts: Part[]) -> Part { return El { name: "details", parts }; }
+export fn dfn(...parts: Part[]) -> Part { return El { name: "dfn", parts }; }
+export fn dialog(...parts: Part[]) -> Part { return El { name: "dialog", parts }; }
+export fn div(...parts: Part[]) -> Part { return El { name: "div", parts }; }
+export fn dl(...parts: Part[]) -> Part { return El { name: "dl", parts }; }
+export fn dt(...parts: Part[]) -> Part { return El { name: "dt", parts }; }
+export fn em(...parts: Part[]) -> Part { return El { name: "em", parts }; }
+export fn embed(...attrs: Attr[]) -> Part { return El { name: "embed", attrs, empty: true }; }
+export fn fieldset(...parts: Part[]) -> Part { return El { name: "fieldset", parts }; }
+export fn figcaption(...parts: Part[]) -> Part { return El { name: "figcaption", parts }; }
+export fn figure(...parts: Part[]) -> Part { return El { name: "figure", parts }; }
+export fn footer(...parts: Part[]) -> Part { return El { name: "footer", parts }; }
+export fn form(...parts: Part[]) -> Part { return El { name: "form", parts }; }
+export fn h1(...parts: Part[]) -> Part { return El { name: "h1", parts }; }
+export fn h2(...parts: Part[]) -> Part { return El { name: "h2", parts }; }
+export fn h3(...parts: Part[]) -> Part { return El { name: "h3", parts }; }
+export fn h4(...parts: Part[]) -> Part { return El { name: "h4", parts }; }
+export fn h5(...parts: Part[]) -> Part { return El { name: "h5", parts }; }
+export fn h6(...parts: Part[]) -> Part { return El { name: "h6", parts }; }
+export fn head(...parts: Part[]) -> Part { return El { name: "head", parts }; }
+export fn header(...parts: Part[]) -> Part { return El { name: "header", parts }; }
+export fn hr(...attrs: Attr[]) -> Part { return El { name: "hr", attrs, empty: true }; }
+export fn html(...parts: Part[]) -> Part { return El { name: "html", parts }; }
+export fn i(...parts: Part[]) -> Part { return El { name: "i", parts }; }
+export fn iframe(...parts: Part[]) -> Part { return El { name: "iframe", parts }; }
+export fn img(...attrs: Attr[]) -> Part { return El { name: "img", attrs, empty: true }; }
+export fn input(...attrs: Attr[]) -> Part { return El { name: "input", attrs, empty: true }; }
+export fn ins(...parts: Part[]) -> Part { return El { name: "ins", parts }; }
+export fn kbd(...parts: Part[]) -> Part { return El { name: "kbd", parts }; }
+export fn label(...parts: Part[]) -> Part { return El { name: "label", parts }; }
+export fn legend(...parts: Part[]) -> Part { return El { name: "legend", parts }; }
+export fn li(...parts: Part[]) -> Part { return El { name: "li", parts }; }
+export fn link(...attrs: Attr[]) -> Part { return El { name: "link", attrs, empty: true }; }
+export fn main_tag(...parts: Part[]) -> Part { return El { name: "main", parts }; }
+export fn map(...parts: Part[]) -> Part { return El { name: "map", parts }; }
+export fn mark(...parts: Part[]) -> Part { return El { name: "mark", parts }; }
+export fn meta(...attrs: Attr[]) -> Part { return El { name: "meta", attrs, empty: true }; }
+export fn meter(...parts: Part[]) -> Part { return El { name: "meter", parts }; }
+export fn nav(...parts: Part[]) -> Part { return El { name: "nav", parts }; }
+export fn noscript(...parts: Part[]) -> Part { return El { name: "noscript", parts }; }
+export fn object(...parts: Part[]) -> Part { return El { name: "object", parts }; }
+export fn ol(...parts: Part[]) -> Part { return El { name: "ol", parts }; }
+export fn optgroup(...parts: Part[]) -> Part { return El { name: "optgroup", parts }; }
+export fn option(...parts: Part[]) -> Part { return El { name: "option", parts }; }
+export fn output(...parts: Part[]) -> Part { return El { name: "output", parts }; }
+export fn p(...parts: Part[]) -> Part { return El { name: "p", parts }; }
+export fn param(...attrs: Attr[]) -> Part { return El { name: "param", attrs, empty: true }; }
+export fn picture(...parts: Part[]) -> Part { return El { name: "picture", parts }; }
+export fn pre(...parts: Part[]) -> Part { return El { name: "pre", parts }; }
+export fn progress(...parts: Part[]) -> Part { return El { name: "progress", parts }; }
+export fn q(...parts: Part[]) -> Part { return El { name: "q", parts }; }
+export fn rp(...parts: Part[]) -> Part { return El { name: "rp", parts }; }
+export fn rt(...parts: Part[]) -> Part { return El { name: "rt", parts }; }
+export fn ruby(...parts: Part[]) -> Part { return El { name: "ruby", parts }; }
+export fn s(...parts: Part[]) -> Part { return El { name: "s", parts }; }
+export fn samp(...parts: Part[]) -> Part { return El { name: "samp", parts }; }
+export fn script(...parts: Part[]) -> Part { return El { name: "script", parts }; }
+export fn section(...parts: Part[]) -> Part { return El { name: "section", parts }; }
+export fn select(...parts: Part[]) -> Part { return El { name: "select", parts }; }
+export fn small(...parts: Part[]) -> Part { return El { name: "small", parts }; }
+export fn source(...attrs: Attr[]) -> Part { return El { name: "source", attrs, empty: true }; }
+export fn span(...parts: Part[]) -> Part { return El { name: "span", parts }; }
+export fn strong(...parts: Part[]) -> Part { return El { name: "strong", parts }; }
+export fn style(...parts: Part[]) -> Part { return El { name: "style", parts }; }
+export fn sub(...parts: Part[]) -> Part { return El { name: "sub", parts }; }
+export fn summary(...parts: Part[]) -> Part { return El { name: "summary", parts }; }
+export fn sup(...parts: Part[]) -> Part { return El { name: "sup", parts }; }
+export fn svg(...parts: Part[]) -> Part { return El { name: "svg", parts }; }
+export fn path(...parts: Part[]) -> Part { return El { name: "path", parts }; }
+export fn polyline(...parts: Part[]) -> Part { return El { name: "polyline", parts }; }
+export fn rect(...parts: Part[]) -> Part { return El { name: "rect", parts }; }
+export fn circle(...parts: Part[]) -> Part { return El { name: "circle", parts }; }
+export fn g(...parts: Part[]) -> Part { return El { name: "g", parts }; }
+export fn line(...parts: Part[]) -> Part { return El { name: "line", parts }; }
+export fn polygon(...parts: Part[]) -> Part { return El { name: "polygon", parts }; }
+export fn use(...parts: Part[]) -> Part { return El { name: "use", parts }; }
+export fn svg_text(...parts: Part[]) -> Part { return El { name: "text", parts }; }
+export fn table(...parts: Part[]) -> Part { return El { name: "table", parts }; }
+export fn tbody(...parts: Part[]) -> Part { return El { name: "tbody", parts }; }
+export fn td(...parts: Part[]) -> Part { return El { name: "td", parts }; }
+export fn template(...parts: Part[]) -> Part { return El { name: "template", parts }; }
+export fn textarea(...parts: Part[]) -> Part { return El { name: "textarea", parts }; }
+export fn tfoot(...parts: Part[]) -> Part { return El { name: "tfoot", parts }; }
+export fn th(...parts: Part[]) -> Part { return El { name: "th", parts }; }
+export fn thead(...parts: Part[]) -> Part { return El { name: "thead", parts }; }
+export fn time(...parts: Part[]) -> Part { return El { name: "time", parts }; }
+export fn title(...parts: Part[]) -> Part { return El { name: "title", parts }; }
+export fn tr(...parts: Part[]) -> Part { return El { name: "tr", parts }; }
+export fn track(...attrs: Attr[]) -> Part { return El { name: "track", attrs, empty: true }; }
+export fn u(...parts: Part[]) -> Part { return El { name: "u", parts }; }
+export fn ul(...parts: Part[]) -> Part { return El { name: "ul", parts }; }
+export fn video(...parts: Part[]) -> Part { return El { name: "video", parts }; }
+export fn wbr(...attrs: Attr[]) -> Part { return El { name: "wbr", attrs, empty: true }; }
+
+#test fn renders() -> i32 {
+    let cases: (Part, string)[] = [
+        (div(), "<div></div>"),
+        (div(span(text("in")), text("!")), "<div><span>in</span>!</div>"),
+        (br(), "<br>"),
+        (img(attr("src", "a.jpg")), "<img src=\"a.jpg\">"),
+        (div(attr("id", "m"), text("x"), attr("data-t", "1")), "<div id=\"m\" data-t=\"1\">x</div>"),
+        (button(flag("disabled", true)), "<button disabled></button>"),
+        (button(flag("disabled", false)), "<button></button>"),
+        (p(attr("title", "A & \" ' < >"), text("X & \" ' < >")),
+            "<p title=\"A &amp; &quot; &#39; &lt; &gt;\">X &amp; &quot; &#39; &lt; &gt;</p>"),
+        (div(raw("<b>raw</b>")), "<div><b>raw</b></div>"),
+        (div(fragment(text("A"), i(), text("B"))), "<div>A<i></i>B</div>"),
+        (b(attr("onclick", "x"), attr("onPointerOver", "x"), attr("state", "x"), attr("on", "x"),
+            attr("emit", "x"), attr("srcdoc", "x"), attr("id", "keep")), "<b id=\"keep\"></b>"),
+        (a(attr("href", "javascript:alert(1)")), "<a></a>"),
+        (iframe(attr("src", "  JAVASCRIPT:x")), "<iframe></iframe>"),
+        (div(attr("data-ok", "y"), attr("bad=\"x\"", "n"), attr(">on", "n"), attr("--v", "y")),
+            "<div data-ok=\"y\" --v=\"y\"></div>"),
+        (component("x><script", text("bad")), ""),
+        (a(attr("href", "java\tscript:x"), attr("src", "jav\r\nascript:x"), attr("action", "\u{1}JavaScript:x"),
+            attr("poster", "\u{0} javascript:x"), attr("data", "https://ok")), "<a data=\"https://ok\"></a>"),
+        (div(attr("style", "color: red")), "<div style=\"color: red\"></div>"),
+        (div(attr("style", "width: expression(alert(1))")), "<div></div>"),
+        (div(attr("style", "background: url(j\\61 vascript:x)")), "<div></div>"),
+        (div(attr("style", "background: url(java/**/script:x)")), "<div></div>"),
+        (div(attr("style", "@IMPORT 'x.css'")), "<div></div>"),
+        (div(attr("style", "-moz-binding: url(x)")), "<div></div>"),
+        (div(attr("style", "x: \\0 \\110000 \\")), "<div style=\"x: \\0 \\110000 \\\"></div>"),
+        (component("Snake_Case", attr("data-role", "w"), text("hi")), "<ui-snake-case data-role=\"w\">hi</ui-snake-case>"),
+    ];
+    var failed: i32 = 0;
+    for (let n: i64 in 0..cases.len) {
+        let got = render(&cases[n].0);
+        if (!str::eq(got, cases[n].1)) { eprintln("got  \(got)\nwant \(cases[n].1)"); failed = 1; }
+    }
+    return failed;
+}

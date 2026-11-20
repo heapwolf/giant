@@ -1,0 +1,53 @@
+// A server that renders: `aec build && ./build/giant-ssr`
+// Download aec from https://stablestate.cc
+
+import http from "std/http";
+import { Part, attr, flag, text, fragment, component, render,
+         html, head, title, meta, body, div, button, p } from "giant.ae";
+
+fn my_component(disabled: bool, ...kids: Part[]) -> Part {
+    let count = 3;
+
+    return component("MyComponent", attr("class", "counter"),
+        div(
+            attr("class", "wrapper"),
+            flag("data-active", count > 0),
+            button(
+                flag("disabled", disabled),
+                attr("class", "font-bold"),
+                text("Count: \(count)")
+            ),
+            fragment(...kids)
+        )
+    );
+}
+
+fn app() -> Part {
+    return html(
+        head(
+            title(text("GIANT SSR")),
+            meta(attr("charset", "utf-8")),
+            meta(attr("name", "viewport"), attr("content", "width=device-width, initial-scale=1"))
+        ),
+        body(
+            my_component(false, p(text("Rendered from Aela SSR")))
+        )
+    );
+}
+
+async fn page(req: http::Incoming, mut res: &http::Responder) -> void {
+    let doc = app();
+    await res.reply(200, "text/html; charset=utf-8", "<!doctype html>\(render(&doc))");
+}
+
+async fn main() -> i32 {
+    var srv: http::Server = match (http::listen("127.0.0.1", 8080)) {
+        s => s,
+        e: http::ListenError => { eprintln("listen: \(e)"); return 1; }
+    };
+    
+    println("listening on http://127.0.0.1:\(srv.port)");
+    
+    await http::serve(mut &srv, page, http::Options {});
+    return 0;
+}

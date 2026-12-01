@@ -1,4 +1,4 @@
-import { component, html, signal } from '../../../giant.js';
+import { component, html, signal, design } from '../../../giant.js';
 
 const { div, span, button, svg, polyline, circle } = html;
 
@@ -16,38 +16,44 @@ const icon = (size, attributes, shape) => svg({
 // role=menuitem* + style-emphasis="ghost" gives hover, press, focus and aria-disabled states.
 const ITEM = {
   'data-menu-item': 'true',
-  'style-position': 'relative',
-  'style-layout': 'row',
-  'style-justify': 'between',
-  'style-gap': 'medium',
-  'style-width': 'full',
-  'style-pad-block': 'xsmall',
-  'style-pad-inline': 'small',
-  'style-radius': 'small',
-  'style-tone': 'neutral',
-  'style-emphasis': 'ghost',
-  'style-text': 'small',
-  'style-font': 'sans',
+  ...design({
+    position: 'relative',
+    layout: 'row',
+    justify: 'between',
+    gap: 'medium',
+    width: 'full',
+    padBlock: 'xsmall',
+    padInline: 'small',
+    radius: 'small',
+    tone: 'neutral',
+    emphasis: 'ghost',
+    text: 'small',
+    font: 'sans'
+  }),
   // TODO(style): no start-only padding; items leave room for the check/radio indicator
   style: { paddingInlineStart: 'var(--space-xlarge)' }
 };
 
 const PANEL = {
   role: 'menu',
-  'style-position': 'absolute',
-  'style-layer': 'overlay',
-  'style-layout': 'stack',
-  'style-width': 'small',
-  'style-pad': 'xsmall',
-  'style-surface': 'overlay',
-  'style-border': 'thin',
-  'style-radius': 'medium',
-  'style-motion': 'slide-in'
+  ...design({
+    position: 'absolute',
+    layer: 'overlay',
+    layout: 'stack',
+    width: 'small',
+    pad: 'xsmall',
+    surface: 'overlay',
+    border: 'thin',
+    radius: 'medium',
+    motion: 'slide-in'
+  })
 };
 
 const INDICATOR = {
-  'style-position': 'absolute',
-  'style-interactive': 'inert',
+  ...design({
+    position: 'absolute',
+    interactive: 'inert'
+  }),
   // TODO(style): no inline-start inset
   style: { insetInlineStart: 'var(--space-small)' }
 };
@@ -120,9 +126,11 @@ export const Menu = component.Menu(function ({ open, defaultOpen = false, disabl
       close: (e) => setOpen(false, e),
       toggle: (e) => setOpen(!isOpen.value, e),
       getOpen: () => isOpen.value,
-      'style-position': 'relative',
-      'style-layout': 'inline-block',
-      'style-interactive': 'static',
+      ...design({
+        position: 'relative',
+        layout: 'inline-block',
+        interactive: 'static'
+      }),
       ...rest,
       'data-state': isOpen.value ? 'open' : 'closed',
       onclick: handleClick,
@@ -164,9 +172,9 @@ Menu.Trigger = (...args) => button(...args, { type: 'button', 'data-menu-trigger
 // TODO(style): no anchor placement (below the trigger)
 Menu.Content = (...args) => div(PANEL, { style: { top: '100%', insetInlineStart: 0, marginBlockStart: 'var(--space-xsmall)' } }, ...args, { 'data-menu-content': 'true' });
 
-Menu.Separator = (...args) => div({ 'style-pad-block': 'xsmall' }, ...args, { role: 'separator' }, div({ 'style-divider': 'top' }));
+Menu.Separator = (...args) => div(design({ padBlock: 'xsmall' }), ...args, { role: 'separator' }, div(design({ divider: 'top' })));
 
-Menu.Shortcut = (...args) => span({ 'style-text': 'xsmall', 'style-tone': 'muted', 'style-tracking': 'wide', 'style-wrap': 'nowrap' }, ...args);
+Menu.Shortcut = (...args) => span(design({ text: 'xsmall', tone: 'muted', tracking: 'wide', wrap: 'nowrap' }), ...args);
 
 Menu.Item = item('menuitem');
 
@@ -175,14 +183,14 @@ Menu.CheckboxItem = item('menuitemcheckbox', () => icon('14', {}, polyline({ poi
 Menu.RadioItem = item('menuitemradio', () => icon('7', { fill: 'currentColor' }, circle({ cx: '12', cy: '12', r: '10' })));
 
 Menu.Sub = (...args) => div(
-  { 'data-submenu-wrapper': 'true', 'style-position': 'relative', onpointerover: toggleSub(true), onpointerout: toggleSub(false) },
+  design({ position: 'relative' }), { 'data-submenu-wrapper': 'true', onpointerover: toggleSub(true), onpointerout: toggleSub(false) },
   ...args
 );
 
 Menu.SubTrigger = pure((props, ...children) => Menu.Item(
   { 'aria-haspopup': 'menu', 'data-submenu-trigger': 'true', closeOnSelect: false, ...props },
   ...children,
-  icon('16', { 'style-tone': 'muted' }, polyline({ points: '9 18 15 12 9 6' }))
+  icon('16', design({ tone: 'muted' }), polyline({ points: '9 18 15 12 9 6' }))
 ));
 
 Menu.SubContent = pure(({ defaultOpen = false, ...rest }, ...children) => div(

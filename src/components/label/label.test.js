@@ -1,4 +1,4 @@
-import { component, createRoot, html } from '../../giant.js';
+import { component, createRoot, html, design } from '../../giant.js';
 import { Label } from './label.js';
 
 const { div, section, h2, input } = html;
@@ -7,7 +7,7 @@ const nextTick = () => new Promise(resolve => setTimeout(resolve, 20));
 
 // --- TEST UI SETUP ---
 const LabelTestApp = component.LabelTestApp(() => {
-  return div({ class: 'label-test-wrapper', 'style-layout': 'stack', 'style-gap': 'large' },
+  return div(design({ layout: 'stack', gap: 'large' }), { class: 'label-test-wrapper' },
 
     // 1. Basic Label
     section({ class: 'test-section' },

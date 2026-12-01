@@ -3,7 +3,7 @@
  * Chart engines (ChartBars, ChartLine, ...) take configuration primitives (Bar, XAxis, ...) as children.
  */
 
-import { component, html, signal } from '../../../giant.js';
+import { component, html, signal, design } from '../../../giant.js';
 
 const { div, span, svg, rect, text, line, path, polyline, circle, polygon } = html;
 
@@ -125,7 +125,7 @@ export const ChartContainer = component.ChartContainer((props = {}, ...children)
   const { config = {}, style = {}, ...rest } = props;
   const vars = { ...style };
   for (const [key, val] of Object.entries(config)) if (val.color) vars[colorVar(key)] = val.color;
-  return div({ 'style-width': 'full', ...rest, style: vars }, ...children);
+  return div(design({ width: 'full' }), rest, { style: vars }, ...children);
 });
 
 // --- Shared helpers ---
@@ -141,27 +141,27 @@ const PAPER = 'var(--bg)';
 const CRISP = { 'vector-effect': 'non-scaling-stroke' };
 
 // The root stacks the plot and the legend; the plot anchors the tooltip and the HTML overlays.
-const ROOT = { 'style-layout': 'stack', 'style-gap': 'medium', 'style-width': 'full', 'style-height': 'full' };
-const POLAR_ROOT = { ...ROOT, 'style-align': 'center' };
-const PLOT_AREA = { 'style-position': 'relative', 'style-flex': 'grow', 'style-width': 'full' };
-const PLOT = { 'style-width': 'full', 'style-height': 'full', 'style-overflow': 'visible' };
-const INERT = { 'style-interactive': 'inert' };
-const SLICE = { 'style-interactive': 'clickable', 'style-motion': 'all' };
+const ROOT = design({ layout: 'stack', gap: 'medium', width: 'full', height: 'full' });
+const POLAR_ROOT = { ...ROOT, ...design({ align: 'center' }) };
+const PLOT_AREA = design({ position: 'relative', flex: 'grow', width: 'full' });
+const PLOT = design({ width: 'full', height: 'full', overflow: 'visible' });
+const INERT = design({ interactive: 'inert' });
+const SLICE = design({ interactive: 'clickable', motion: 'all' });
 
-const TOOLTIP = {
-  'style-position': 'absolute', 'style-layer': 'overlay', 'style-interactive': 'inert',
-  'style-surface': 'overlay', 'style-border': 'thin', 'style-radius': 'medium',
-  'style-pad-block': 'small', 'style-pad-inline': 'medium',
-  'style-layout': 'stack', 'style-gap': 'xsmall', 'style-text': 'small', 'style-wrap': 'nowrap',
-};
+const TOOLTIP = design({
+  position: 'absolute', layer: 'overlay', interactive: 'inert',
+  surface: 'overlay', border: 'thin', radius: 'medium',
+  padBlock: 'small', padInline: 'medium',
+  layout: 'stack', gap: 'xsmall', text: 'small', wrap: 'nowrap',
+});
 
 // x-axis labels are HTML so the stretched SVG doesn't distort the text
-const AXIS_LABEL = {
-  'style-position': 'absolute', 'style-interactive': 'inert', 'style-text': 'xsmall',
-  'style-weight': 'medium', 'style-tone': 'muted', 'style-wrap': 'nowrap',
-};
+const AXIS_LABEL = design({
+  position: 'absolute', interactive: 'inert', text: 'xsmall',
+  weight: 'medium', tone: 'muted', wrap: 'nowrap',
+});
 
-const EMPTY = { 'style-position': 'absolute', 'style-inset': 'fill', 'style-layout': 'center', 'style-interactive': 'inert' };
+const EMPTY = design({ position: 'absolute', inset: 'fill', layout: 'center', interactive: 'inert' });
 
 const parse = (configs) => {
   const flat = configs.flat(Infinity).filter(Boolean);
@@ -198,7 +198,7 @@ const regionAt = (regions, cx, cy, x, y) => {
 // Tracks the pointer over the plot: { x, y } in viewBox units, { left, top } as fractions of the plot box.
 // Handlers are delegated, so this uses pointerout (which bubbles) rather than pointerleave.
 const tracking = (pointer) => ({
-  'style-interactive': 'precise',
+  ...design({ interactive: 'precise' }),
   onpointermove: (e) => {
     const node = e.target.closest('svg');
     const { x, y } = new DOMPoint(e.clientX, e.clientY).matrixTransform(node.getScreenCTM().inverse());
@@ -231,22 +231,22 @@ const dot = (x, y, color) => [
 ];
 
 const tooltipRow = (key, label, value) => div(
-  { 'style-layout': 'row', 'style-justify': 'between', 'style-gap': 'medium' },
-  div({ 'style-layout': 'row', 'style-gap': 'small' }, key, span({ 'style-tone': 'muted' }, label)),
-  span({ 'style-weight': 'bold', 'style-font': 'mono' }, value)
+  design({ layout: 'row', justify: 'between', gap: 'medium' }),
+  div(design({ layout: 'row', gap: 'small' }), key, span(design({ tone: 'muted' }), label)),
+  span(design({ weight: 'bold', font: 'mono' }), value)
 );
 
 // `position` is the runtime top/left/transform anchoring the tooltip
 const tooltipBox = (position, attrs, title, rows) =>
-  div({ ...TOOLTIP, ...attrs, style: position }, div({ 'style-weight': 'medium' }, title), ...rows);
+  div({ ...TOOLTIP, ...attrs, style: position }, div(design({ weight: 'medium' }), title), ...rows);
 
 const seriesRows = (series, d, config, key = (s) => swatch(seriesColor(s))) =>
   series.map(s => tooltipRow(key(s), config?.[s.dataKey]?.label || s.dataKey, d[s.dataKey]));
 
 const legendFor = (series, config) => series.length ? div(
-  { 'style-layout': 'row', 'style-justify': 'center', 'style-gap': 'xlarge' },
+  design({ layout: 'row', justify: 'center', gap: 'xlarge' }),
   ...series.map(s => div(
-    { 'style-layout': 'row', 'style-gap': 'small', 'style-text': 'small' },
+    design({ layout: 'row', gap: 'small', text: 'small' }),
     swatch(seriesColor(s), 12, 12),
     config?.[s.dataKey]?.label || s.dataKey
   ))
@@ -388,7 +388,7 @@ export const ChartLine = component.ChartLine((props = {}, ...configs) => {
 // Pie and radial charts share a single-row tooltip and a legend keyed by nameKey
 const nameTooltip = (position, d, nameKey, dataKey, config) => tooltipBox(
   position,
-  { 'style-text-align': 'center' },
+  design({ textAlign: 'center' }),
   config?.[d[nameKey]]?.label || d[nameKey],
   [tooltipRow(swatch(nameColor(d, nameKey, config)), config?.[dataKey]?.label || dataKey, d[dataKey])]
 );
@@ -584,7 +584,7 @@ export const ChartRadar = component.ChartRadar((props = {}, ...configs) => {
       plot.push(text({
         x: p.x, y: p.y + 4, // +4 optically centres the baseline
         fill: h === i ? INK : INK_MUTED, 'font-size': 12, 'font-weight': h === i ? '600' : '400', 'text-anchor': 'middle',
-        ...INERT, 'style-motion': 'all'
+        ...INERT, ...design({ motion: 'all' })
       }, tick(axis, d)));
     });
   }

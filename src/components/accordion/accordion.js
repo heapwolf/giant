@@ -1,4 +1,4 @@
-import { component, html, signal } from '../../../giant.js';
+import { component, html, signal, design } from '../../../giant.js';
 
 const { div, button, h3, svg, path } = html;
 
@@ -87,29 +87,29 @@ export const Accordion = component.Accordion((props, ...children) => {
     return { ...node, attributes, children: node.children?.map((child) => syncNode(child, itemValue)) };
   };
 
-  return div({ 'style-width': 'full' }, rest, ...children.map((child) => syncNode(child)));
+  return div(design({ width: 'full' }), rest, ...children.map((child) => syncNode(child)));
 });
 
 /** One accordion item; `value` is auto-generated when omitted. */
 export const AccordionItem = component.AccordionItem(
   ({ value = `item-${Math.random().toString(36).slice(2, 9)}`, ...rest }, ...children) =>
-    div({ 'style-divider': 'bottom' }, rest, { 'data-accordion-type': 'item', 'data-value': value }, ...children)
+    div(design({ divider: 'bottom' }), rest, { 'data-accordion-type': 'item', 'data-value': value }, ...children)
 );
 
 export const AccordionTrigger = component.AccordionTrigger((props, ...children) => h3(
-  { 'style-layout': 'row', 'style-margin': 'none', 'style-text': 'medium' },
+  design({ layout: 'row', margin: 'none', text: 'medium' }),
   button(
-    {
-      'style-layout': 'row',
-      'style-justify': 'between',
-      'style-gap': 'medium',
-      'style-width': 'full',
-      'style-pad-block': 'medium',
-      'style-weight': 'medium',
-      'style-text-align': 'start',
-      'style-interactive': 'clickable',
-      'style-decoration': 'hover'
-    },
+    design({
+      layout: 'row',
+      justify: 'between',
+      gap: 'medium',
+      width: 'full',
+      padBlock: 'medium',
+      weight: 'medium',
+      textAlign: 'start',
+      interactive: 'clickable',
+      decoration: 'hover'
+    }),
     props,
     { type: 'button', 'data-accordion-type': 'trigger' },
     ...children,
@@ -124,8 +124,10 @@ export const AccordionTrigger = component.AccordionTrigger((props, ...children) 
         'stroke-width': '2',
         'stroke-linecap': 'round',
         'stroke-linejoin': 'round',
-        'style-flex': 'none',
-        'style-motion': 'all'
+        ...design({
+          flex: 'none',
+          motion: 'all'
+        })
       },
       path({ d: 'm6 9 6 6 6-6' })
     )
@@ -133,8 +135,8 @@ export const AccordionTrigger = component.AccordionTrigger((props, ...children) 
 ));
 
 export const AccordionContent = component.AccordionContent((props, ...children) => div(
-  { 'style-text': 'small', 'style-overflow': 'hidden' },
+  design({ text: 'small', overflow: 'hidden' }),
   props,
   { 'data-accordion-type': 'content' },
-  div({ 'style-pad-block': 'small' }, ...children)
+  div(design({ padBlock: 'small' }), ...children)
 ));

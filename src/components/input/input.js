@@ -1,17 +1,17 @@
-import { component, html, signal } from '../../../giant.js';
+import { component, html, signal, design } from '../../../giant.js';
 import { Tooltip } from '../tooltip/tooltip.js';
 
 const { input, div, span } = html;
 
 const SIZES = {
-  sm: { 'style-text': 'xsmall', 'style-pad-block': 'xsmall', 'style-pad-inline': 'small' },
-  md: { 'style-text': 'small', 'style-pad-block': 'small', 'style-pad-inline': 'small' },
-  lg: { 'style-text': 'medium', 'style-pad-block': 'small', 'style-pad-inline': 'medium' },
+  sm: design({ text: 'xsmall', padBlock: 'xsmall', padInline: 'small' }),
+  md: design({ text: 'small', padBlock: 'small', padInline: 'small' }),
+  lg: design({ text: 'medium', padBlock: 'small', padInline: 'medium' }),
 };
 
 const VARIANTS = {
-  default: { 'style-emphasis': 'field', 'style-border': 'thin', 'style-surface': 'raised' },
-  ghost: { 'style-emphasis': 'ghost' },
+  default: design({ emphasis: 'field', border: 'thin', surface: 'raised' }),
+  ghost: design({ emphasis: 'ghost' }),
 };
 
 export const Input = component.Input((props) => {
@@ -60,15 +60,17 @@ export const Input = component.Input((props) => {
       disabled: !error.value,
       variant: 'danger',
       position: 'bottom',
-      'style-width': 'full',
+      ...design({ width: 'full' }),
     }, input({
       id,
       type: 'text',
-      'style-width': 'full',
-      'style-radius': 'small',
+      ...design({
+        width: 'full',
+        radius: 'small'
+      }),
       ...(SIZES[size] || SIZES.md),
       ...(VARIANTS[variant] || VARIANTS.default),
-      ...(showInvalid && variant !== 'ghost' && { 'style-tone': 'danger' }),
+      ...(showInvalid && variant !== 'ghost' && design({ tone: 'danger' })),
       ...rest,
       value: text.value,
       disabled,
@@ -85,26 +87,30 @@ export const Input = component.Input((props) => {
 // a field container: draws the border, hover state and :focus-within ring for the ghost input inside
 export const InputGroup = component.InputGroup(({ invalid = false, disabled = false, ...rest } = {}, ...children) =>
   div({
-    'style-layout': 'row',
-    'style-align': 'stretch',
-    'style-width': 'full',
-    'style-radius': 'small',
-    'style-border': 'thin',
-    'style-emphasis': 'field',
-    'style-overflow': 'hidden',
-    ...(invalid && { 'style-tone': 'danger' }),
-    ...(disabled && { 'style-interactive': 'disabled', 'aria-disabled': 'true' }),
+    ...design({
+      layout: 'row',
+      align: 'stretch',
+      width: 'full',
+      radius: 'small',
+      border: 'thin',
+      emphasis: 'field',
+      overflow: 'hidden'
+    }),
+    ...(invalid && design({ tone: 'danger' })),
+    ...(disabled && { ...design({ interactive: 'disabled' }), 'aria-disabled': 'true' }),
     ...rest,
   }, ...children)
 );
 
 const addon = (divider) => (props, ...children) => div({
-  'style-layout': 'row',
-  'style-justify': 'center',
-  'style-pad-inline': 'small',
-  'style-tone': 'muted',
-  'style-text': 'small',
-  'style-divider': divider,
+  ...design({
+    layout: 'row',
+    justify: 'center',
+    padInline: 'small',
+    tone: 'muted',
+    text: 'small',
+    divider: divider
+  }),
   ...props,
 }, ...children);
 

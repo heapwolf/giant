@@ -1,4 +1,4 @@
-import { component, html, signal } from '../../../giant.js';
+import { component, html, signal, design } from '../../../giant.js';
 
 const { div } = html;
 
@@ -72,24 +72,28 @@ export const Slider = component.Slider(function (props = {}) {
   const rangeStart = sorted.length > 1 ? pct(sorted[0]) : 0;
   const rangeLength = pct(sorted[sorted.length - 1]) - rangeStart;
   // horizontal: full width, thickness from block padding; vertical: the reverse
-  const AXIS = isVertical ? { 'style-height': 'full', 'style-pad-inline': 'xsmall' } : { 'style-width': 'full', 'style-pad-block': 'xsmall' };
+  const AXIS = isVertical ? design({ height: 'full', padInline: 'xsmall' }) : design({ width: 'full', padBlock: 'xsmall' });
 
   return div(
     {
-      'style-layout': 'row',
-      'style-justify': 'center',
-      'style-position': 'relative',
-      'style-interactive': disabled ? 'disabled' : 'drag',
+      ...design({
+        layout: 'row',
+        justify: 'center',
+        position: 'relative',
+        interactive: disabled ? 'disabled' : 'drag'
+      }),
       ...AXIS,
       ...rest,
     },
     div(
-      { 'style-position': 'relative', 'style-radius': 'round', 'style-surface': 'muted', ...AXIS },
+      design({ position: 'relative', radius: 'round', surface: 'muted' }), AXIS,
       div({
-        'style-position': 'absolute',
-        'style-inset': 'fill',
-        'style-radius': 'round',
-        'style-emphasis': 'soft',
+        ...design({
+          position: 'absolute',
+          inset: 'fill',
+          radius: 'round',
+          emphasis: 'soft'
+        }),
         style: isVertical
           ? { top: 'auto', bottom: `${rangeStart}%`, height: `${rangeLength}%` }
           : { left: `${rangeStart}%`, width: `${rangeLength}%` }
@@ -100,15 +104,17 @@ export const Slider = component.Slider(function (props = {}) {
         {
           key: i,
           class: 'slider-thumb-wrapper',
-          'style-position': 'absolute',
-          'style-layer': activeThumb.value === i ? 'raised' : 'base',
+          ...design({
+            position: 'absolute',
+            layer: activeThumb.value === i ? 'raised' : 'base'
+          }),
           // TODO(style): no attribute to centre an absolutely positioned element on a point
           style: isVertical
             ? { bottom: `${pct(v)}%`, left: '50%', translate: '-50% 50%' }
             : { left: `${pct(v)}%`, top: '50%', translate: '-50% -50%' }
         },
         // 2px border + small padding = 20px
-        div({ 'style-layout': 'block', 'style-pad': 'small', 'style-border': 'thick', 'style-radius': 'round', 'style-emphasis': 'knob' })
+        div(design({ layout: 'block', pad: 'small', border: 'thick', radius: 'round', emphasis: 'knob' }))
       )
     )
   );

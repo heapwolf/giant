@@ -1,4 +1,4 @@
-import { component, createRoot, html, signal } from '../../giant.js';
+import { component, createRoot, html, signal, design } from '../../giant.js';
 import { Checkbox } from './checkbox.js';
 
 const { div, section, h2, span } = html;
@@ -21,7 +21,7 @@ const CheckboxTestApp = component.CheckboxTestApp(() => {
     lastChangeVal.value = isChecked;
   };
 
-  return div({ class: 'checkbox-test-wrapper', 'style-layout': 'stack', 'style-gap': 'xlarge' },
+  return div(design({ layout: 'stack', gap: 'xlarge' }), { class: 'checkbox-test-wrapper' },
 
     section({ class: 'test-section' },
       h2('Standard Checkbox'),

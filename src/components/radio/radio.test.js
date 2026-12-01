@@ -1,4 +1,4 @@
-import { component, createRoot, html } from '../../giant.js';
+import { component, createRoot, html, design } from '../../giant.js';
 import { Radio, RadioItem } from './radio.js';
 
 const { div } = html;
@@ -7,7 +7,7 @@ const nextTick = () => new Promise(resolve => setTimeout(resolve, 20));
 let activeValue = 'option-1';
 
 const RadioTestApp = component.RadioTestApp(() => {
-  return div({ 'style-pad': 'large' },
+  return div(design({ pad: 'large' }),
     Radio({
       id: 'test-radio-group',
       value: activeValue,

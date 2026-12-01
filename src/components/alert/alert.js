@@ -1,13 +1,13 @@
-import { component, html, signal } from '../../../giant.js';
+import { component, html, signal, design } from '../../../giant.js';
 
 const { div, button, h5, p, svg, path, circle, line } = html;
 
 const VARIANTS = {
-  default: { 'style-tone': 'neutral', 'style-emphasis': 'outline' },
-  info: { 'style-tone': 'accent', 'style-emphasis': 'soft' },
-  success: { 'style-tone': 'success', 'style-emphasis': 'soft' },
-  warning: { 'style-tone': 'warning', 'style-emphasis': 'soft' },
-  destructive: { 'style-tone': 'danger', 'style-emphasis': 'soft' },
+  default: design({ tone: 'neutral', emphasis: 'outline' }),
+  info: design({ tone: 'accent', emphasis: 'soft' }),
+  success: design({ tone: 'success', emphasis: 'soft' }),
+  warning: design({ tone: 'warning', emphasis: 'soft' }),
+  destructive: design({ tone: 'danger', emphasis: 'soft' }),
 };
 
 const ICONS = {
@@ -19,7 +19,7 @@ const ICONS = {
 const icon = (variant) => svg(
   {
     width: '18', height: '18', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
-    'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'style-flex': 'none'
+    'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', ...design({ flex: 'none' })
   },
   circle({ cx: '12', cy: '12', r: '10' }),
   ...(ICONS[variant] || ICONS.info)()
@@ -77,13 +77,15 @@ export const Alert = component.Alert((props = {}, ...children) => {
     ...api,
     div(
       {
-        'style-layout': 'row',
-        'style-align': 'start',
-        'style-gap': 'medium',
-        'style-pad': 'medium',
-        'style-radius': 'medium',
-        'style-border': 'thin',
-        'style-width': 'full',
+        ...design({
+          layout: 'row',
+          align: 'start',
+          gap: 'medium',
+          pad: 'medium',
+          radius: 'medium',
+          border: 'thin',
+          width: 'full'
+        }),
         ...(VARIANTS[variantSignal.value] || VARIANTS.default),
         role: 'alert',
         'aria-live': variantSignal.value === 'destructive' ? 'assertive' : 'polite',
@@ -92,18 +94,20 @@ export const Alert = component.Alert((props = {}, ...children) => {
       },
       iconSignal.value || icon(variantSignal.value),
       div(
-        { 'style-layout': 'stack', 'style-gap': 'xsmall', 'style-flex': 'grow' },
+        design({ layout: 'stack', gap: 'xsmall', flex: 'grow' }),
         titleSignal.value && AlertTitle(titleSignal.value),
         descriptionSignal.value && AlertDescription(descriptionSignal.value),
         ...children
       ),
       dismissible ? button({
         type: 'button',
-        'style-tone': 'muted',
-        'style-emphasis': 'ghost',
-        'style-radius': 'small',
-        'style-text': 'large',
-        'style-leading': 'tight',
+        ...design({
+          tone: 'muted',
+          emphasis: 'ghost',
+          radius: 'small',
+          text: 'large',
+          leading: 'tight'
+        }),
         'aria-label': 'Close alert',
         onclick: hide
       }, '×') : null
@@ -112,17 +116,21 @@ export const Alert = component.Alert((props = {}, ...children) => {
 });
 
 export const AlertTitle = component.AlertTitle((props = {}, ...children) => h5({
-  'style-margin': 'none',
-  'style-text': 'medium',
-  'style-weight': 'medium',
-  'style-leading': 'tight',
-  'style-tracking': 'tight',
+  ...design({
+    margin: 'none',
+    text: 'medium',
+    weight: 'medium',
+    leading: 'tight',
+    tracking: 'tight'
+  }),
   ...props
 }, ...children));
 
 export const AlertDescription = component.AlertDescription((props = {}, ...children) => p({
-  'style-margin': 'none',
-  'style-text': 'small',
-  'style-tone': 'muted',
+  ...design({
+    margin: 'none',
+    text: 'small',
+    tone: 'muted'
+  }),
   ...props
 }, ...children));

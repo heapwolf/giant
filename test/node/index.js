@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { html, component, createElement, signal, styles } from '../../giant.js';
+import { html, component, createElement, signal, styles, design } from '../../giant.js';
 
 test('GIANT.JS Server-Side Rendering (SSR) Test Suite', async (t) => {
 
@@ -559,45 +559,69 @@ test('GIANT.JS Server-Side Rendering (SSR) Test Suite', async (t) => {
       'Should render standard children inside custom elements'
     );
   });
-  await t.test('31. style-* Design Attributes', () => {
+  await t.test('31. design() Renders style-* Attributes', () => {
     const { div } = html;
 
+    assert.deepEqual(design({ pad: 'medium', padBlock: 'none' }), { 'style-pad': 'medium', 'style-pad-block': 'none' }, 'camelCase keys become style-* attributes');
     assert.equal(
-      div({ 'style-pad': 'medium', 'style-tone': 'danger' }, 'x').toString(),
+      div(design({ pad: 'medium', tone: 'danger' }), 'x').toString(),
       '<div style-pad="medium" style-tone="danger">x</div>',
-      'style-* attributes serialize as plain attributes'
+      'design() output serializes as plain attributes'
     );
-    assert.ok(styles.pad.includes('medium') && styles.tone.includes('danger'), 'styles is generated from giant.css');
+    assert.ok(styles.pad.includes('medium') && styles.padBlock.includes('none'), 'styles is generated from giant.css, keyed like design()');
     assert.equal(styles.x, undefined, 'comment examples in giant.css are not picked up as values');
 
     const HostStyled = component.HostStyled(() => [
-      { 'style-layout': 'stack', 'style-gap': 'small' },
+      design({ layout: 'stack', gap: 'small' }),
       div('inner')
     ]);
     const rendered = HostStyled().toString();
     assert.ok(
       rendered.includes('style-layout="stack"') && rendered.includes('style-gap="small"'),
-      'style-* host props render on the host element in SSR'
+      'design() host props render on the host element in SSR'
     );
   });
 
-  await t.test('32. Unknown style-* Values Warn Once', () => {
+  await t.test('32. design() Composes Per Key', () => {
+    const { div } = html;
+    const BASE = design({ layout: 'row', tone: 'neutral' });
+
+    assert.equal(
+      div(BASE, design({ tone: 'danger' }), { id: 'a' }).toString(),
+      '<div style-layout="row" style-tone="danger" id="a"></div>',
+      'later arguments override earlier ones per key'
+    );
+    assert.equal(
+      div({ ...BASE, ...design({ tone: 'danger' }) }).toString(),
+      '<div style-layout="row" style-tone="danger"></div>',
+      'spreads override per key too'
+    );
+
+    const Boxed = component.Boxed((props) => div(BASE, props, 'x'));
+    assert.ok(
+      Boxed(design({ tone: 'danger' }), { id: 'boxed' }).toString().includes('<div style-layout="row" style-tone="danger" id="boxed">'),
+      'every plain object passed to a component is merged into its props'
+    );
+  });
+
+  await t.test('33. Unknown design() Values Warn Once', () => {
     const warnings = [];
     const original = console.warn;
     console.warn = (msg) => warnings.push(msg);
     try {
-      html.div({ 'style-pad': 'huge' });
-      html.div({ 'style-pad': 'huge' });
-      html.div({ 'style-paddding': 'small' });
-      html.div({ 'style-pad': 'small', 'style-tone': 'danger' });
+      html.div(design({ pad: 'huge' }));
+      html.div(design({ pad: 'huge' }));
+      html.div(design({ paddding: 'small' }));
+      html.div(design({ pad: 'small', tone: 'danger', gap: undefined }));
     } finally {
       console.warn = original;
     }
-    assert.equal(warnings.length, 2, 'one warning per unknown attribute/value pair, none for valid ones');
-    assert.match(warnings[0], /style-pad="huge".*Allowed: none, xsmall/);
-    assert.match(warnings[1], /Unknown style attribute "style-paddding"/);
+    assert.equal(warnings.length, 2, 'one warning per unknown key/value pair, none for valid or empty ones');
+    assert.match(warnings[0], /pad: 'huge'.*Allowed: none, xsmall/);
+    assert.match(warnings[1], /Unknown design key "paddding"/);
   });
-  await t.test('33. SSR Style Objects Use CSS Property Names', () => {
+
+  await t.test('34. SSR Style Objects Use CSS Property Names', () => {
     assert.equal(
       html.div({ style: { maxWidth: '400px', '--x': '1', backgroundColor: 'var(--bg)' } }).toString(),
       '<div style="max-width:400px;--x:1;background-color:var(--bg)"></div>',

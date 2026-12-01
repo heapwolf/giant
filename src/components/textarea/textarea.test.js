@@ -1,4 +1,4 @@
-import { component, createRoot, html, signal } from '../../giant.js';
+import { component, createRoot, html, signal, design } from '../../giant.js';
 import { Textarea } from './textarea.js';
 
 const { div } = html;
@@ -12,7 +12,7 @@ export async function testTextarea(mountPoint, assert) {
     controlledSignal = signal.textState('Initial text');
 
     return div(
-      { 'style-layout': 'stack', 'style-gap': 'large' },
+      design({ layout: 'stack', gap: 'large' }),
 
       // 1. Default & Uncontrolled
       Textarea({

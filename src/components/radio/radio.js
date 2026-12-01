@@ -1,11 +1,11 @@
-import { component, html, signal } from '../../../giant.js';
+import { component, html, signal, design } from '../../../giant.js';
 
 const { div, input } = html;
 
 // attributes each part gets while its item is checked
 const CHECKED = {
-  circle: { 'style-emphasis': 'outline' },
-  dot: { 'style-emphasis': 'solid' },
+  circle: design({ emphasis: 'outline' }),
+  dot: design({ emphasis: 'solid' }),
 };
 
 export const Radio = component.Radio((props, ...children) => {
@@ -64,22 +64,24 @@ export const Radio = component.Radio((props, ...children) => {
   };
 
   return div(
-    { role: 'radiogroup', 'style-layout': 'stack', 'style-gap': 'small', ...rest },
+    { role: 'radiogroup' }, design({ layout: 'stack', gap: 'small' }), rest,
     ...children.map((child) => syncNode(child))
   );
 });
 
-const PART = { 'style-pad': 'xsmall', 'style-radius': 'round', 'style-motion': 'colors' };
+const PART = design({ pad: 'xsmall', radius: 'round', motion: 'colors' });
 
 export const RadioItem = component.RadioItem(({ value, disabled = false, ...rest }, ...children) =>
   div(
     {
       'data-radio-type': 'item',
       'data-value': value,
-      'style-layout': 'inline',
-      'style-gap': 'small',
-      'style-position': 'relative',
-      'style-interactive': disabled ? 'disabled' : undefined,
+      ...design({
+        layout: 'inline',
+        gap: 'small',
+        position: 'relative',
+        interactive: disabled ? 'disabled' : undefined
+      }),
       ...rest
     },
     // the real radio, invisible and stretched over the item so it takes clicks, focus and arrow keys;
@@ -89,19 +91,21 @@ export const RadioItem = component.RadioItem(({ value, disabled = false, ...rest
       type: 'radio',
       value,
       disabled,
-      'style-position': 'absolute',
-      'style-inset': 'fill',
-      'style-width': 'full',
-      'style-height': 'full',
-      'style-margin': 'none',
-      'style-interactive': disabled ? 'disabled' : 'clickable',
-      'style-visibility': 'invisible',
+      ...design({
+        position: 'absolute',
+        inset: 'fill',
+        width: 'full',
+        height: 'full',
+        margin: 'none',
+        interactive: disabled ? 'disabled' : 'clickable',
+        visibility: 'invisible'
+      }),
     }),
     // 2px ring + xsmall padding around an 8px dot = 20px
     div(
-      { 'data-radio-target': 'circle', 'aria-hidden': 'true', 'style-layout': 'center', 'style-border': 'thick', 'style-surface': 'base', ...PART },
-      div({ 'data-radio-target': 'dot', 'style-layout': 'block', ...PART })
+      { 'data-radio-target': 'circle', 'aria-hidden': 'true' }, design({ layout: 'center', border: 'thick', surface: 'base' }), PART,
+      div({ 'data-radio-target': 'dot' }, design({ layout: 'block' }), PART)
     ),
-    div({ 'style-text': 'small', 'style-weight': 'medium' }, ...children)
+    div(design({ text: 'small', weight: 'medium' }), ...children)
   )
 );

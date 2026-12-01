@@ -1,4 +1,4 @@
-import { createRoot, component, signal } from '../../giant.js';
+import { createRoot, component, signal, design } from '../../giant.js';
 import { COMPONENTS, introspectComponent } from './registry.js';
 import { Badge } from './badge/badge.js';
 import { Documentation } from './docs.js';
@@ -7,44 +7,44 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from './tabs/tabs.js';
 
 component.enableGlobals();
 
-const EYEBROW = { 'style-weight': 'bold', 'style-case': 'upper', 'style-text': 'xsmall', 'style-tracking': 'wide' };
-const CODE_CHIP = { 'style-font': 'mono', 'style-text': 'xsmall', 'style-surface': 'muted', 'style-radius': 'small', 'style-pad-block': 'xsmall', 'style-pad-inline': 'small' };
-const STACK = (gap) => ({ 'style-layout': 'stack', 'style-gap': gap });
+const EYEBROW = design({ weight: 'bold', case: 'upper', text: 'xsmall', tracking: 'wide' });
+const CODE_CHIP = design({ font: 'mono', text: 'xsmall', surface: 'muted', radius: 'small', padBlock: 'xsmall', padInline: 'small' });
+const STACK = (gap) => design({ layout: 'stack', gap });
 
 const PageHeader = (title, lede) => div(
   STACK('small'),
-  h2({ 'style-weight': 'bold', 'style-leading': 'tight', 'style-text': 'xxlarge', 'style-margin': 'none' }, title),
-  p({ 'style-tone': 'muted', 'style-text': 'large', 'style-leading': 'normal', 'style-margin': 'none' }, lede)
+  h2(design({ weight: 'bold', leading: 'tight', text: 'xxlarge', margin: 'none' }), title),
+  p(design({ tone: 'muted', text: 'large', leading: 'normal', margin: 'none' }), lede)
 );
 
 const ApiRow = ({ name, type, defaultValue, isOptional, args, description, isMethod }) => div(
-  { ...STACK('small'), 'style-pad-block': 'large', 'style-divider': 'bottom' },
+  STACK('small'), design({ padBlock: 'large', divider: 'bottom' }),
   div(
-    { 'style-layout': 'cluster', 'style-gap': 'medium' },
-    span({ 'style-font': 'mono', 'style-weight': 'bold', 'style-text': 'small' }, name + (isMethod ? `(${args || ''})` : '')),
-    type && code({ ...CODE_CHIP, 'style-tone': 'accent' }, type),
-    defaultValue && span({ 'style-font': 'mono', 'style-text': 'xsmall', 'style-tone': 'muted' }, `Default: ${defaultValue}`),
-    isOptional && !defaultValue && em({ 'style-text': 'xsmall', 'style-tone': 'muted' }, 'Optional')
+    design({ layout: 'cluster', gap: 'medium' }),
+    span(design({ font: 'mono', weight: 'bold', text: 'small' }), name + (isMethod ? `(${args || ''})` : '')),
+    type && code(CODE_CHIP, design({ tone: 'accent' }), type),
+    defaultValue && span(design({ font: 'mono', text: 'xsmall', tone: 'muted' }), `Default: ${defaultValue}`),
+    isOptional && !defaultValue && em(design({ text: 'xsmall', tone: 'muted' }), 'Optional')
   ),
-  description && p({ 'style-tone': 'muted', 'style-margin': 'none', 'style-text': 'small' }, description)
+  description && p(design({ tone: 'muted', margin: 'none', text: 'small' }), description)
 );
 
 const ApiList = (label, entries, isMethod) => entries && div(
   STACK('small'),
-  span({ ...EYEBROW, 'style-tone': 'muted' }, label),
-  div({ 'style-divider': 'top' }, ...entries.map(e => ApiRow({ ...e, isMethod })))
+  span(EYEBROW, design({ tone: 'muted' }), label),
+  div(design({ divider: 'top' }), ...entries.map(e => ApiRow({ ...e, isMethod })))
 );
 
 const MetaRow = (label, value) => {
   if (!value || value === 'N/A' || (Array.isArray(value) && !value.length)) return null;
   return div(
-    { 'style-layout': 'row', 'style-justify': 'between', 'style-align': 'baseline', 'style-gap': 'large', 'style-pad-block': 'medium', 'style-divider': 'top' },
-    span({ ...EYEBROW, 'style-text': 'small', 'style-tone': 'muted', 'style-wrap': 'nowrap' }, label),
+    design({ layout: 'row', justify: 'between', align: 'baseline', gap: 'large', padBlock: 'medium', divider: 'top' }),
+    span(EYEBROW, design({ text: 'small', tone: 'muted', wrap: 'nowrap' }), label),
     div(
-      { ...STACK('small'), 'style-align': 'end', 'style-text-align': 'end' },
+      STACK('small'), design({ align: 'end', textAlign: 'end' }),
       ...(Array.isArray(value)
         ? value.map(v => code(CODE_CHIP, v))
-        : [span({ 'style-font': 'mono', 'style-text': 'xsmall' }, value)])
+        : [span(design({ font: 'mono', text: 'xsmall' }), value)])
     )
   );
 };
@@ -79,19 +79,21 @@ const ComponentViewer = component.ComponentViewer(() => {
   }
 
   return main(
-    { 'style-layout': 'row', 'style-align': 'start', 'style-gap': 'xxlarge' },
+    design({ layout: 'row', align: 'start', gap: 'xxlarge' }),
 
     div(
-      { ...STACK('xsmall'), 'style-position': 'sticky', 'style-inset': 'top', 'style-overflow': 'auto', 'style-wrap': 'nowrap', 'style-max-height': 'screen' },
+      STACK('xsmall'), design({ position: 'sticky', inset: 'top', overflow: 'auto', wrap: 'nowrap', maxHeight: 'screen' }),
       ...COMPONENTS.map(item => {
         const isActive = activeTab.value === item.id;
         return a({
           href: `#${item.id}`,
-          'style-emphasis': isActive ? 'soft' : 'ghost',
-          'style-tone': isActive ? undefined : 'muted',
-          'style-weight': isActive ? 'bold' : undefined,
-          'style-case': 'upper', 'style-text': 'small', 'style-tracking': 'wide',
-          'style-radius': 'small', 'style-pad-block': 'xsmall', 'style-pad-inline': 'small',
+          ...design({
+            emphasis: isActive ? 'soft' : 'ghost',
+            tone: isActive ? undefined : 'muted',
+            weight: isActive ? 'bold' : undefined,
+            case: 'upper', text: 'small', tracking: 'wide',
+            radius: 'small', padBlock: 'xsmall', padInline: 'small'
+          }),
           'aria-current': isActive ? 'page' : undefined,
           onclick: (e) => {
             e.preventDefault();
@@ -103,21 +105,21 @@ const ComponentViewer = component.ComponentViewer(() => {
     ),
 
     div(
-      { ...STACK('xxlarge'), 'style-width': 'full', 'style-max-width': 'xxlarge' },
+      STACK('xxlarge'), design({ width: 'full', maxWidth: 'xxlarge' }),
 
       div(
         STACK('large'),
         PageHeader(data.title, data.description),
         variants.length > 1 ? div(
-          { 'style-layout': 'cluster', 'style-gap': 'small' },
+          design({ layout: 'cluster', gap: 'small' }),
           ...variants.map((fn, i) => Badge({
             variant: activeVariantIndex.value === i ? 'default' : 'secondary',
-            'style-interactive': 'clickable',
+            ...design({ interactive: 'clickable' }),
             onclick: () => { activeVariantIndex.value = i; }
           }, fn.name || `Variant ${i + 1}`))
         ) : null,
         div(
-          { 'style-layout': 'grid', 'style-gap': 'large' },
+          design({ layout: 'grid', gap: 'large' }),
           div(STACK('medium'), MetaRow('Imports', data.imports), MetaRow('State Mngmt', data.state)),
           div(STACK('medium'), MetaRow('Accessibility', data.a11y))
         )
@@ -128,7 +130,7 @@ const ComponentViewer = component.ComponentViewer(() => {
         span(EYEBROW, 'Preview'),
         div(
           {
-            'style-layout': 'center', 'style-surface': 'raised', 'style-border': 'thin', 'style-radius': 'medium', 'style-pad': 'xxlarge',
+            ...design({ layout: 'center', surface: 'raised', border: 'thin', radius: 'medium', pad: 'xxlarge' }),
             // TODO(style): no min-height attribute
             style: { minBlockSize: '350px' }
           },
@@ -149,7 +151,7 @@ const ComponentViewer = component.ComponentViewer(() => {
       data.exports?.length > 0 && div(
         STACK('large'),
         h3({
-          'style-case': 'upper', 'style-weight': 'bold', 'style-text': 'large', 'style-margin': 'none', 'style-pad-block': 'small',
+          ...design({ case: 'upper', weight: 'bold', text: 'large', margin: 'none', padBlock: 'small' }),
           // TODO(style): style-divider is 1px at the tone's border alpha; no heavy (2px, full-ink) rule
           style: { borderBottom: '2px solid var(--fg)' }
         }, 'API Reference'),
@@ -160,7 +162,7 @@ const ComponentViewer = component.ComponentViewer(() => {
             if (!props && !methods) return null;
             return div(
               STACK('large'),
-              span({ 'style-weight': 'bold', 'style-case': 'upper' }, comp.name || comp.rawFn?.name || 'Component'),
+              span(design({ weight: 'bold', case: 'upper' }), comp.name || comp.rawFn?.name || 'Component'),
               ApiList('Properties', props, false),
               ApiList('Methods', methods, true)
             );
@@ -194,17 +196,19 @@ export const SourceViewer = component(async function SourceViewer() {
   const files = await loadSources();
 
   return div(
-    { ...STACK('large'), 'style-margin': 'inline-auto', 'style-width': 'full', 'style-max-width': 'xxlarge' },
+    STACK('large'), design({ margin: 'inline-auto', width: 'full', maxWidth: 'xxlarge' }),
     PageHeader('Source Files', 'Just copy and paste these files into your project. There are no packages to install.'),
     div(
-      { 'style-layout': 'row', 'style-gap': 'small', 'style-pad-block': 'xsmall', 'style-divider': 'bottom' },
+      design({ layout: 'row', gap: 'small', padBlock: 'xsmall', divider: 'bottom' }),
       ...Object.keys(SOURCES).map(label => {
         const isActive = activeTab.value === label;
         return button({
           onclick: () => { activeTab.value = label; },
-          'style-emphasis': isActive ? 'soft' : 'ghost',
-          'style-tone': isActive ? undefined : 'muted',
-          'style-weight': 'medium', 'style-radius': 'small', 'style-pad-block': 'small', 'style-pad-inline': 'large',
+          ...design({
+            emphasis: isActive ? 'soft' : 'ghost',
+            tone: isActive ? undefined : 'muted',
+            weight: 'medium', radius: 'small', padBlock: 'small', padInline: 'large'
+          }),
           'aria-pressed': String(isActive)
         }, label);
       })
@@ -243,25 +247,29 @@ export const ComponentsApp = component.ComponentsApp(() => {
 
   return div(
     // clip (not hidden) so the sticky sidebar keeps working
-    { 'style-font': 'sans', 'style-position': 'relative', 'style-overflow': 'clip' },
+    design({ font: 'sans', position: 'relative', overflow: 'clip' }),
 
     div(
       {
-        'style-position': 'fixed', 'style-inset': 'top', 'style-layer': 'base', 'style-width': 'full',
-        'style-layout': 'center', 'style-surface': 'base',
+        ...design({
+          position: 'fixed', inset: 'top', layer: 'base', width: 'full',
+          layout: 'center', surface: 'base'
+        }),
         // TODO(style): viewport-relative banner height has no attribute
         style: { blockSize: '32vw' }
       },
       div(
-        { id: 'hero-text-container', ...STACK('medium'), 'style-align': 'center' },
+        { id: 'hero-text-container' }, STACK('medium'), design({ align: 'center' }),
         h1({
-          'style-weight': 'bold', 'style-tracking': 'tight', 'style-leading': 'tight', 'style-margin': 'none',
-          'style-interactive': 'static', 'style-text-align': 'center',
+          ...design({
+            weight: 'bold', tracking: 'tight', leading: 'tight', margin: 'none',
+            interactive: 'static', textAlign: 'center'
+          }),
           // TODO(style): no display/hero text size (style-text tops out at xxlarge = 2rem)
           style: { fontSize: '18vw' }
         }, 'GIANT.JS'),
         h2({
-          'style-tone': 'muted', 'style-weight': 'regular', 'style-tracking': 'wide', 'style-margin': 'none',
+          ...design({ tone: 'muted', weight: 'regular', tracking: 'wide', margin: 'none' }),
           // TODO(style): viewport-relative text size has no attribute
           style: { fontSize: '1.5vw' }
         }, 'THE WEB DEVELOPMENT LIBRARY FOR MODERN ENTERPRISE TEAMS')
@@ -272,25 +280,27 @@ export const ComponentsApp = component.ComponentsApp(() => {
       { defaultValue: 'components' },
       div(
         {
-          'style-position': 'relative', 'style-layer': 'raised', ...STACK('xxlarge'), 'style-surface': 'base',
-          'style-height': 'screen', 'style-pad-block': 'large', 'style-pad-inline': 'xlarge', 'style-divider': 'top',
+          ...design({ position: 'relative', layer: 'raised' }), ...STACK('xxlarge'), ...design({
+            surface: 'base',
+            height: 'screen', padBlock: 'large', padInline: 'xlarge', divider: 'top'
+          }),
           // TODO(style): no margin scale; the viewport-relative top margin reveals the fixed banner
           style: { margin: 'var(--space-xxlarge)', marginTop: '32vw' }
         },
         header(
-          {
-            'style-layout': 'row', 'style-case': 'upper', 'style-weight': 'bold',
-            'style-text': 'small', 'style-tracking': 'wide', 'style-pad-block': 'medium', 'style-divider': 'bottom'
-          },
+          design({
+            layout: 'row', case: 'upper', weight: 'bold',
+            text: 'small', tracking: 'wide', padBlock: 'medium', divider: 'bottom'
+          }),
           // equal-growing ends keep the tabs centred
-          div({ 'style-flex': 'grow' }, 'GIANT UI'),
+          div(design({ flex: 'grow' }), 'GIANT UI'),
           TabsList(
-            { 'style-gap': 'xxlarge', 'style-pad': 'none', 'style-surface': undefined },
+            design({ gap: 'xxlarge', pad: 'none', surface: undefined }),
             trigger('components', 'COMPONENTS'),
             trigger('documentation', 'DOCUMENTATION'),
             trigger('source', 'USE')
           ),
-          div({ 'style-flex': 'grow', 'style-text-align': 'end', 'style-tone': 'muted' }, 'V2.0.0')
+          div(design({ flex: 'grow', textAlign: 'end', tone: 'muted' }), 'V2.0.0')
         ),
         TabsContent({ value: 'components' }, ComponentViewer({ id: 'viewer' })),
         TabsContent({ value: 'documentation' }, Documentation({ id: 'docs' })),

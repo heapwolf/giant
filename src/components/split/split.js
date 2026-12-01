@@ -1,4 +1,4 @@
-import { component, html, signal } from '../../../giant.js';
+import { component, html, signal, design } from '../../../giant.js';
 
 const { div } = html;
 
@@ -44,26 +44,30 @@ export const SplitLayout = component.SplitLayout((props, ...children) => {
     e.target.releasePointerCapture(e.pointerId);
   };
 
-  const pane = (flex, child) => div({ 'style-layout': 'stack', 'style-position': 'relative', 'style-overflow': 'hidden', 'style-motion': motion, style: { flex } }, child);
+  const pane = (flex, child) => div(design({ layout: 'stack', position: 'relative', overflow: 'hidden', motion: motion }), { style: { flex } }, child);
 
   return div(
     {
-      'style-layout': horizontal ? 'row' : 'stack',
-      'style-align': 'stretch',
-      'style-position': 'absolute',
-      'style-inset': 'fill',
-      'style-overflow': 'hidden',
+      ...design({
+        layout: horizontal ? 'row' : 'stack',
+        align: 'stretch',
+        position: 'absolute',
+        inset: 'fill',
+        overflow: 'hidden'
+      }),
       ...rest
     },
     pane(`${rightCollapsed ? 1 : 0} 0 ${leftCollapsed ? 0 : size.value}px`, children[0]),
     div({
       role: 'separator',
       'aria-orientation': horizontal ? 'vertical' : 'horizontal',
-      'style-interactive': 'drag',
-      'style-layer': 'raised',
-      'style-emphasis': dragging.value ? 'soft' : 'ghost',
-      'style-motion': motion,
-      'style-visibility': collapsed ? 'invisible' : undefined,
+      ...design({
+        interactive: 'drag',
+        layer: 'raised',
+        emphasis: dragging.value ? 'soft' : 'ghost',
+        motion: motion,
+        visibility: collapsed ? 'invisible' : undefined
+      }),
       inert: collapsed,
       // TODO(style): no vocabulary for resize cursors, a handle thickness or a hover tint on a non-button handle
       style: {

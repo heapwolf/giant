@@ -1,9 +1,9 @@
-import { component, html, signal } from '../../../giant.js';
+import { component, html, signal, design } from '../../../giant.js';
 
 const { button, span, input } = html;
 
 // thumb and an equally sized spacer: the track is two thumbs wide and the thumb slides over the spacer
-const KNOB = { 'style-layout': 'block', 'style-pad': 'small', 'style-radius': 'round' };
+const KNOB = design({ layout: 'block', pad: 'small', radius: 'round' });
 
 export const Switch = component.Switch((props = {}, ...children) => {
   const { checked, defaultChecked = false, onChange, onclick, disabled = false, required = false, name, value = 'on', ...rest } = props;
@@ -20,9 +20,11 @@ export const Switch = component.Switch((props = {}, ...children) => {
   return [
     setChecked,
     {
-      'style-layout': 'inline',
-      'style-gap': 'small',
-      'style-interactive': disabled ? 'static' : 'clickable',
+      ...design({
+        layout: 'inline',
+        gap: 'small',
+        interactive: disabled ? 'static' : 'clickable'
+      }),
       onclick(e) {
         if (disabled) return e.preventDefault();
         const next = !isChecked.value;
@@ -34,11 +36,13 @@ export const Switch = component.Switch((props = {}, ...children) => {
     },
     button(
       {
-        'style-layout': 'inline',
-        'style-justify': 'start',
-        'style-pad': 'xsmall',
-        'style-radius': 'round',
-        'style-emphasis': isChecked.value ? 'solid' : 'soft',
+        ...design({
+          layout: 'inline',
+          justify: 'start',
+          pad: 'xsmall',
+          radius: 'round',
+          emphasis: isChecked.value ? 'solid' : 'soft'
+        }),
         ...rest,
         type: 'button',
         role: 'switch',
@@ -47,12 +51,12 @@ export const Switch = component.Switch((props = {}, ...children) => {
         'data-state': isChecked.value ? 'checked' : 'unchecked',
         disabled,
       },
-      span({ ...KNOB, 'style-emphasis': 'knob', style: { translate: isChecked.value ? '100% 0' : '0 0' } }),
+      span(KNOB, design({ emphasis: 'knob' }), { style: { translate: isChecked.value ? '100% 0' : '0 0' } }),
       span({ ...KNOB, 'aria-hidden': 'true' }),
       // native input for form submission and `required` validation
       name && input({
         type: 'checkbox', name, value, checked: isChecked.value, required,
-        tabindex: '-1', 'aria-hidden': 'true', 'style-visibility': 'screen-reader',
+        tabindex: '-1', 'aria-hidden': 'true', ...design({ visibility: 'screen-reader' }),
       })
     ),
     ...children

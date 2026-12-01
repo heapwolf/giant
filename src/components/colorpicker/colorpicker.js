@@ -1,4 +1,4 @@
-import { component, html, signal } from '../../../giant.js';
+import { component, html, signal, design } from '../../../giant.js';
 import { Button } from '../button/button.js';
 
 const { div, input } = html;
@@ -10,18 +10,18 @@ const CHECKERBOARD = `url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org
 // TODO(style): no attribute to centre an absolutely positioned element on a point (translate -50%)
 const thumbAt = (left, top = '50%') => ({ left, top, translate: '-50% -50%' });
 
-const FILL = { 'style-position': 'absolute', 'style-inset': 'fill', 'style-interactive': 'inert' };
-const BAR = { 'style-position': 'relative', 'style-pad-block': 'small', 'style-radius': 'round', 'style-interactive': 'drag' };
-const KNOB = { 'style-position': 'absolute', 'style-pad': 'small', 'style-radius': 'round', 'style-surface': 'raised', 'style-interactive': 'inert' };
-const FIELD = {
-  'style-emphasis': 'field',
-  'style-border': 'thin',
-  'style-radius': 'small',
-  'style-flex': 'grow',
-  'style-text': 'xsmall',
-  'style-pad': 'xsmall',
-  'style-text-align': 'center',
-};
+const FILL = design({ position: 'absolute', inset: 'fill', interactive: 'inert' });
+const BAR = design({ position: 'relative', padBlock: 'small', radius: 'round', interactive: 'drag' });
+const KNOB = design({ position: 'absolute', pad: 'small', radius: 'round', surface: 'raised', interactive: 'inert' });
+const FIELD = design({
+  emphasis: 'field',
+  border: 'thin',
+  radius: 'small',
+  flex: 'grow',
+  text: 'xsmall',
+  pad: 'xsmall',
+  textAlign: 'center',
+});
 
 const hsvToRgb = (h, s, v) => {
   s /= 100; v /= 100;
@@ -130,13 +130,15 @@ export const ColorPicker = component.ColorPicker((props) => {
     close,
     div(
       {
-        'style-position': 'fixed',
-        'style-inset': 'fill',
-        'style-layer': 'modal',
-        'style-layout': 'center',
-        'style-surface': 'scrim',
-        // fade-out also slides the panel back out (see giant.css)
-        'style-motion': isClosing.value ? 'fade-out' : 'fade-in',
+        ...design({
+          position: 'fixed',
+          inset: 'fill',
+          layer: 'modal',
+          layout: 'center',
+          surface: 'scrim',
+          // fade-out also slides the panel back out (see giant.css)
+          motion: isClosing.value ? 'fade-out' : 'fade-in'
+        }),
         ...props,
         'data-backdrop': true,
         // events are delegated, so e.currentTarget is document: the backdrop is marked instead
@@ -144,57 +146,61 @@ export const ColorPicker = component.ColorPicker((props) => {
       },
 
       div(
-        { 'style-width': 'small', 'style-surface': 'overlay', 'style-radius': 'medium', 'style-border': 'thin', 'style-overflow': 'hidden', 'style-motion': 'slide-in' },
+        design({ width: 'small', surface: 'overlay', radius: 'medium', border: 'thin', overflow: 'hidden', motion: 'slide-in' }),
 
         // saturation (x) / value (y) area
         div(
           {
             'data-drag': 'sv',
             onpointerdown: onDrag('[data-drag="sv"]', (x, y) => { s.value = x * 100; v.value = (1 - y) * 100; }),
-            'style-position': 'relative',
-            'style-ratio': 'video',
-            'style-interactive': 'drag',
+            ...design({
+              position: 'relative',
+              ratio: 'video',
+              interactive: 'drag'
+            }),
             style: { backgroundColor: `hsl(${h.value}, 100%, 50%)` }
           },
           div({ ...FILL, style: { background: 'linear-gradient(to right, #fff, transparent)' } }),
           div({ ...FILL, style: { background: 'linear-gradient(to top, #000, transparent)' } }),
           // 2px white ring around xsmall padding = 12px
           div({
-            'style-position': 'absolute',
-            'style-pad': 'xsmall',
-            'style-radius': 'round',
-            'style-border': 'thick',
-            'style-interactive': 'inert',
+            ...design({
+              position: 'absolute',
+              pad: 'xsmall',
+              radius: 'round',
+              border: 'thick',
+              interactive: 'inert'
+            }),
             style: { ...thumbAt(`${s.value}%`, `${100 - v.value}%`), borderColor: '#fff' }
           })
         ),
 
         div(
-          { 'style-layout': 'stack', 'style-pad': 'medium', 'style-gap': 'medium' },
+          design({ layout: 'stack', pad: 'medium', gap: 'medium' }),
 
           div(
-            { 'style-layout': 'row', 'style-gap': 'medium' },
+            design({ layout: 'row', gap: 'medium' }),
             // current colour over a checkerboard
             div(
-              { 'style-position': 'relative', 'style-pad': 'medium', 'style-radius': 'round', 'style-border': 'thin', style: { backgroundImage: CHECKERBOARD } },
-              div({ ...FILL, 'style-radius': 'round', style: { backgroundColor: `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${a.value})` } })
+              design({ position: 'relative', pad: 'medium', radius: 'round', border: 'thin' }), { style: { backgroundImage: CHECKERBOARD } },
+              div(FILL, design({ radius: 'round' }), { style: { backgroundColor: `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${a.value})` } })
             ),
             div(
-              { 'style-layout': 'stack', 'style-gap': 'small', 'style-flex': 'grow' },
+              design({ layout: 'stack', gap: 'small', flex: 'grow' }),
               div(
                 { ...BAR, 'data-drag': 'hue', onpointerdown: onDrag('[data-drag="hue"]', (x) => { h.value = x * 360; }), style: { background: HUE_RAMP } },
                 div({ ...KNOB, style: thumbAt(`${(h.value / 360) * 100}%`) })
               ),
               div(
                 { ...BAR, 'data-drag': 'alpha', onpointerdown: onDrag('[data-drag="alpha"]', (x) => { a.value = x; }), style: { backgroundImage: CHECKERBOARD } },
-                div({ ...FILL, 'style-radius': 'round', style: { background: `linear-gradient(to right, transparent, rgb(${rgb.r}, ${rgb.g}, ${rgb.b}))` } }),
+                div(FILL, design({ radius: 'round' }), { style: { background: `linear-gradient(to right, transparent, rgb(${rgb.r}, ${rgb.g}, ${rgb.b}))` } }),
                 div({ ...KNOB, style: thumbAt(`${a.value * 100}%`) })
               )
             )
           ),
 
           div(
-            { 'style-layout': 'row', 'style-gap': 'small' },
+            design({ layout: 'row', gap: 'small' }),
             Button(
               { variant: 'outline', size: 'sm', onclick: () => { format.value = format.value === 'hex' ? 'rgba' : 'hex'; } },
               format.value.toUpperCase()
@@ -202,10 +208,10 @@ export const ColorPicker = component.ColorPicker((props) => {
             format.value === 'hex'
               ? input({ ...FIELD, value: rgbaToHex(rgb, a.value), oninput: handleHexInput })
               : div(
-                  { 'style-layout': 'row', 'style-gap': 'xsmall', 'style-flex': 'grow' },
+                  design({ layout: 'row', gap: 'xsmall', flex: 'grow' }),
                   ['r', 'g', 'b', 'a'].map((channel) => input({
                     ...FIELD,
-                    'style-pad-inline': 'none',
+                    ...design({ padInline: 'none' }),
                     type: channel === 'a' ? 'number' : 'text',
                     step: channel === 'a' ? '0.1' : '1',
                     value: channel === 'a' ? a.value.toFixed(2) : rgb[channel],
@@ -215,7 +221,7 @@ export const ColorPicker = component.ColorPicker((props) => {
           ),
 
           div(
-            { 'style-layout': 'row', 'style-justify': 'end', 'style-gap': 'small' },
+            design({ layout: 'row', justify: 'end', gap: 'small' }),
             Button({ variant: 'secondary', size: 'sm', onclick: () => close(false) }, 'Cancel'),
             Button({ size: 'sm', onclick: () => close(true) }, 'Save')
           )

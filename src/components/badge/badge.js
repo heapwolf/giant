@@ -1,25 +1,25 @@
-import { component, html, signal } from '../../../giant.js';
+import { component, html, signal, design } from '../../../giant.js';
 
-const BASE = {
-  'style-layout': 'inline',
-  'style-gap': 'xsmall',
-  'style-border': 'thin',
-  'style-radius': 'small',
-  'style-text': 'xsmall',
-  'style-weight': 'medium',
-  'style-case': 'upper',
-  'style-font': 'mono',
-  'style-pad-block': 'none',
-  'style-pad-inline': 'small',
-  'style-interactive': 'static',
-  'style-motion': 'all',
-};
+const BASE = design({
+  layout: 'inline',
+  gap: 'xsmall',
+  border: 'thin',
+  radius: 'small',
+  text: 'xsmall',
+  weight: 'medium',
+  case: 'upper',
+  font: 'mono',
+  padBlock: 'none',
+  padInline: 'small',
+  interactive: 'static',
+  motion: 'all',
+});
 
 const VARIANTS = {
-  default: { 'style-tone': 'accent', 'style-emphasis': 'soft' },
-  secondary: { 'style-tone': 'neutral', 'style-emphasis': 'soft' },
-  destructive: { 'style-tone': 'danger', 'style-emphasis': 'soft' },
-  outline: { 'style-tone': 'neutral', 'style-emphasis': 'outline' },
+  default: design({ tone: 'accent', emphasis: 'soft' }),
+  secondary: design({ tone: 'neutral', emphasis: 'soft' }),
+  destructive: design({ tone: 'danger', emphasis: 'soft' }),
+  outline: design({ tone: 'neutral', emphasis: 'outline' }),
 };
 
 export const Badge = component.Badge((props = {}, ...children) => {

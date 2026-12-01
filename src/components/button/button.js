@@ -1,29 +1,29 @@
-import { component, html } from '../../../giant.js';
+import { component, html, design } from '../../../giant.js';
 
-const BASE = {
-  'style-layout': 'inline',
-  'style-gap': 'small',
-  'style-radius': 'small',
-  'style-border': 'thin',
-  'style-weight': 'medium',
-  'style-tone': 'neutral',
-};
+const BASE = design({
+  layout: 'inline',
+  gap: 'small',
+  radius: 'small',
+  border: 'thin',
+  weight: 'medium',
+  tone: 'neutral',
+});
 
 const VARIANTS = {
-  primary: { 'style-emphasis': 'solid' },
-  secondary: { 'style-emphasis': 'soft' },
-  outline: { 'style-emphasis': 'outline' },
-  ghost: { 'style-emphasis': 'ghost' },
-  link: { 'style-emphasis': 'link', 'style-pad-block': 'none', 'style-pad-inline': 'none' },
-  destructive: { 'style-emphasis': 'solid', 'style-tone': 'danger' },
-  attention: { 'style-emphasis': 'solid', 'style-tone': 'success' },
+  primary: design({ emphasis: 'solid' }),
+  secondary: design({ emphasis: 'soft' }),
+  outline: design({ emphasis: 'outline' }),
+  ghost: design({ emphasis: 'ghost' }),
+  link: design({ emphasis: 'link', padBlock: 'none', padInline: 'none' }),
+  destructive: design({ emphasis: 'solid', tone: 'danger' }),
+  attention: design({ emphasis: 'solid', tone: 'success' }),
 };
 
 const SIZES = {
-  sm: { 'style-text': 'xsmall', 'style-pad-block': 'xsmall', 'style-pad-inline': 'xsmall', 'style-case': 'upper', 'style-tracking': 'wide' },
-  md: { 'style-text': 'small', 'style-pad-block': 'small', 'style-pad-inline': 'small' },
-  lg: { 'style-text': 'medium', 'style-pad-block': 'small', 'style-pad-inline': 'medium' },
-  icon: { 'style-pad': 'small', 'style-ratio': 'square' },
+  sm: design({ text: 'xsmall', padBlock: 'xsmall', padInline: 'xsmall', case: 'upper', tracking: 'wide' }),
+  md: design({ text: 'small', padBlock: 'small', padInline: 'small' }),
+  lg: design({ text: 'medium', padBlock: 'small', padInline: 'medium' }),
+  icon: design({ pad: 'small', ratio: 'square' }),
 };
 
 // A disabled native button never fires click, so `loading` only has to disable it.

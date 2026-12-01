@@ -6,7 +6,8 @@
  * - COMPONENTS: Wrap in `component.Name((props, ...children) => { ... })`. Async/Generators natively supported.
  * - STATE: ALWAYS use signals (`const x = signal.x(init)`). Read/mutate via `x.value`. DO NOT use `this`.
  * - EVENTS: Use lowercase inline handlers (e.g., `onclick`, `onpointerover`).
- * - STYLING: Use `style-*` attributes from giant.css (e.g. `'style-pad': 'medium'`, `'style-tone': 'danger'`).
+ * - PROPS: Every plain object passed to an element or component is merged into its props, later ones win.
+ * - STYLING: Use `design({ ... })` (e.g. `div(design({ pad: 'medium', tone: 'danger' }), ...)`).
  *   Do NOT write raw CSS in `style`. The allowed values are exported as `styles` and typed in giant.d.ts.
  *   Use the `style` attribute only for values computed at runtime (e.g. a width percentage).
  *
@@ -16,13 +17,14 @@
  * const count = signal.count(0); // Reactive state
  * const onclick = (e) => count.value++;
  *   // RETURN PATTERNS:
- *   // 1. Standard: `return div({ 'style-pad': 'medium' }, ...children);`
+ *   // 1. Standard: `return div(design({ pad: 'medium' }), ...children);`
  *   // 2. Host Props: Return an array to bind props/events directly to the `<ui-mycomponent>` host element.
  *   return [
  *     { onready, ondestroyed },
- *     { ...hostProps, onclick, 'style-layout': 'stack', 'style-gap': 'small' },
+ *     design({ layout: 'stack', gap: 'small' }),
+ *     { ...hostProps, onclick },
  *     div(
- *       button({ disabled, 'style-emphasis': 'solid', 'style-weight': 'bold' }, `Count: ${count.value}`)
+ *       button(design({ emphasis: 'solid', weight: 'bold' }), { disabled }, `Count: ${count.value}`)
  *     )
  *   ];
  * });
@@ -72,20 +74,26 @@ const urlAttrs = /^(href|src|xlink:href|formaction|action|poster|data)$/i;
 const dangerousUrl = v => /^javascript:/i.test(String(v).replace(/[\t\n\r]/g, '').replace(/^[\x00-\x20]+/, ''));
 const parseClass = (c) => Array.isArray(c) ? c.flat(Infinity).filter(Boolean).join(' ') : c;
 
-// Allowed style-* values, generated from giant.css by giant.compiler.js.
+// Allowed design values, generated from giant.css by giant.compiler.js.
 const styles = __GIANT_STYLES_INJECT__;
 const warnedStyles = new Set();
-const checkStyleAttr = (k, v) => {
-  if (v == null || v === false || !k.startsWith('style-')) return;
-  const allowed = styles[k.slice(6)];
-  if (allowed?.includes(v)) return;
-  const id = `${k}=${v}`;
-  if (warnedStyles.has(id)) return;
-  warnedStyles.add(id);
-  console.warn(allowed
-    ? `[giant] Unknown value ${k}="${v}". Allowed: ${allowed.join(', ')}`
-    : `[giant] Unknown style attribute "${k}". Known: ${Object.keys(styles).map(n => 'style-' + n).join(', ')}`);
+
+/** Applies a composable design system to an element or component: `design({ padBlock: 'small' })` → `{ 'style-pad-block': 'small' }`. */
+const design = (d) => {
+  const attrs = {};
+  for (const k in d) {
+    const v = d[k], allowed = styles[k];
+    attrs['style-' + k.replace(/[A-Z]/g, m => '-' + m.toLowerCase())] = v;
+    if (v == null || v === false || allowed?.includes(v) || warnedStyles.has(`${k}=${v}`)) continue;
+    warnedStyles.add(`${k}=${v}`);
+    console.warn(allowed
+      ? `[giant] Unknown design value ${k}: '${v}'. Allowed: ${allowed.join(', ')}`
+      : `[giant] Unknown design key "${k}". Known: ${Object.keys(styles).join(', ')}`);
+  }
+  return attrs;
 };
+
+const isPlainObject = c => c != null && typeof c === 'object' && !Array.isArray(c) && !c._type && !c.nodeType;
 
 function isDangerousCss(css) {
   // Strip CSS comments first.
@@ -188,10 +196,7 @@ const createElement = (t, ...args) => {
           processArgs([c()]);
         }
       } else if (type === 'object') {
-        for (const k in c) {
-          checkStyleAttr(k, c[k]);
-          attributes[k] = k === 'class' ? parseClass(c[k]) : c[k];
-        }
+        for (const k in c) attributes[k] = k === 'class' ? parseClass(c[k]) : c[k];
       }
     });
   };
@@ -528,8 +533,10 @@ function coreComponent(Fn, tagName = '') {
 
   const proxy = new Proxy(Fn, {
     apply: (target, _, rawArgs) => {
-      const isProps = rawArgs[0] && typeof rawArgs[0] === 'object' && !Array.isArray(rawArgs[0]) && !rawArgs[0]._type && !rawArgs[0].nodeType;
-      const args = isProps ? rawArgs : [{}, ...rawArgs];
+      // Every plain object argument is merged into a fresh props object, so render(updates) never mutates the caller's.
+      const props = {}, children = [];
+      for (const a of rawArgs) isPlainObject(a) ? Object.assign(props, a) : children.push(a);
+      const args = [props, ...children];
 
       const explicitId = args[0]?.id;
       const explicitKey = args[0]?.key;
@@ -568,11 +575,8 @@ function coreComponent(Fn, tagName = '') {
               if (typeof item === 'function') continue; // Strip event handlers
 
               // Extract host props
-              if (item && typeof item === 'object' && !item._type && !item.nodeType && !Array.isArray(item)) {
-                for (const k in item) {
-                  checkStyleAttr(k, item[k]);
-                  hostAttrs[k] = k === 'class' ? parseClass(item[k]) : item[k];
-                }
+              if (isPlainObject(item)) {
+                for (const k in item) hostAttrs[k] = k === 'class' ? parseClass(item[k]) : item[k];
                 continue;
               }
               renderableChildren.push(normalizeSSR(item));
@@ -671,7 +675,7 @@ function coreComponent(Fn, tagName = '') {
             for (let i = 0; i < val.length; i++) {
               const item = val[i];
               if (typeof item === 'function' && item.name) { el[item.name] = item; continue; }
-              if (item && typeof item === 'object' && !item._type && !item.nodeType && !Array.isArray(item)) {
+              if (isPlainObject(item)) {
                 el._hostHandlers ??= {};
 
                 for (const k in item) {
@@ -688,7 +692,6 @@ function coreComponent(Fn, tagName = '') {
                     }
                   } else if (k === 'class' || k === 'style' || v == null || (typeof v !== 'object' && typeof v !== 'function')) {
                     // attributes, class and style go through patch() so they are diffed and survive hydration
-                    checkStyleAttr(k, v);
                     hostAttrs[k] = v;
                   } else {
                     el[k] = v;
@@ -886,4 +889,4 @@ const signal = new Proxy({}, {
 });
 
 
-export { createRoot, createElement, styles, component, html, signal, match };
+export { createRoot, createElement, design, styles, component, html, signal, match };

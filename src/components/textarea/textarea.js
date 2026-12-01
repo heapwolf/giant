@@ -1,4 +1,4 @@
-import { component, html, signal } from '../../../giant.js';
+import { component, html, signal, design } from '../../../giant.js';
 
 const { textarea } = html;
 
@@ -28,13 +28,15 @@ export const Textarea = component.Textarea((props) => {
     },
     textarea({
       rows: 3,
-      'style-width': 'full',
-      'style-radius': 'small',
-      'style-border': 'thin',
-      'style-emphasis': 'field',
-      'style-text': 'small',
-      'style-pad': 'small',
-      ...(invalid && { 'style-tone': 'danger' }),
+      ...design({
+        width: 'full',
+        radius: 'small',
+        border: 'thin',
+        emphasis: 'field',
+        text: 'small',
+        pad: 'small'
+      }),
+      ...(invalid && design({ tone: 'danger' })),
       ...rest,
       value: text.value,
       disabled,

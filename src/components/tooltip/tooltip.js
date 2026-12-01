@@ -1,4 +1,4 @@
-import { component, html, signal } from '../../../giant.js';
+import { component, html, signal, design } from '../../../giant.js';
 
 const { div } = html;
 
@@ -13,26 +13,26 @@ const PLACEMENTS = {
 // TODO(style): no arrow/caret primitive (small rotated square tucked behind the bubble)
 const ARROW = { width: '8px', height: '8px', backgroundColor: 'inherit', transform: 'rotate(45deg)', zIndex: -1 };
 
-const BUBBLE = {
-  'style-position': 'absolute',
-  'style-layer': 'overlay',
-  'style-pad-block': 'small',
-  'style-pad-inline': 'small',
-  'style-radius': 'small',
-  'style-surface': 'overlay',
-  'style-emphasis': 'solid',
-  'style-text': 'xsmall',
-  'style-weight': 'medium',
-  'style-font': 'sans',
-  'style-wrap': 'nowrap',
-  'style-interactive': 'inert',
-  'style-motion': 'fade-in'
-};
+const BUBBLE = design({
+  position: 'absolute',
+  layer: 'overlay',
+  padBlock: 'small',
+  padInline: 'small',
+  radius: 'small',
+  surface: 'overlay',
+  emphasis: 'solid',
+  text: 'xsmall',
+  weight: 'medium',
+  font: 'sans',
+  wrap: 'nowrap',
+  interactive: 'inert',
+  motion: 'fade-in'
+});
 
 /**
  * Shows `content` in a bubble on hover/focus of the children (nothing when `content` is empty).
  * `forceOpen` keeps it shown; `variant: 'danger'` makes it a danger-toned role="alert" (e.g. a field error).
- * `pad` (a style-pad value) overrides the bubble padding; `dir="rtl"` mirrors left/right placements.
+ * `pad` (a design `pad` value) overrides the bubble padding; `dir="rtl"` mirrors left/right placements.
  */
 export const Tooltip = component.Tooltip((props, ...children) => {
   const {
@@ -68,8 +68,10 @@ export const Tooltip = component.Tooltip((props, ...children) => {
     {
       dir,
       'data-tooltip-wrapper': 'true',
-      'style-layout': 'inline',
-      'style-position': 'relative',
+      ...design({
+        layout: 'inline',
+        position: 'relative'
+      }),
       onpointerover: handleShow,
       onpointerout: handleHide,
       onfocusin: handleShow,
@@ -79,11 +81,11 @@ export const Tooltip = component.Tooltip((props, ...children) => {
     (forceOpen || isOpen.value) && !disabled && content
       ? div(
           BUBBLE,
-          { role: danger ? 'alert' : 'tooltip', 'style-tone': danger ? 'danger' : 'neutral' },
-          pad && { 'style-pad-block': pad, 'style-pad-inline': pad },
+          design({ tone: danger ? 'danger' : 'neutral' }), { role: danger ? 'alert' : 'tooltip' },
+          pad && design({ padBlock: pad, padInline: pad }),
           { style: { ...bubble, ...style } },
           content,
-          div({ 'style-position': 'absolute', style: { ...ARROW, ...arrow } })
+          div(design({ position: 'absolute' }), { style: { ...ARROW, ...arrow } })
         )
       : null
   );

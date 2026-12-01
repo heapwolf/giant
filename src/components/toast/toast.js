@@ -1,4 +1,4 @@
-import { component, html, signal } from '../../../giant.js';
+import { component, html, signal, design } from '../../../giant.js';
 
 const { div, li, ol, span, svg, path, polyline, circle } = html;
 
@@ -82,24 +82,26 @@ const dismissTimer = (id) => {
 const ICON = { viewBox: '0 0 24 24', width: '20', height: '20', fill: 'none', stroke: 'currentColor', 'stroke-width': '2' };
 
 const ICONS = {
-  success: () => svg({ ...ICON, 'style-tone': 'success' }, polyline({ points: '20 6 9 17 4 12' })),
-  error: () => svg({ ...ICON, 'style-tone': 'danger' }, path({ d: 'M18 6L6 18M6 6l12 12' })),
-  loading: () => svg({ ...ICON, 'style-tone': 'muted', 'style-motion': 'spin' }, circle({ cx: '12', cy: '12', r: '9', 'stroke-dasharray': '42.4 14.15' }))
+  success: () => svg(ICON, design({ tone: 'success' }), polyline({ points: '20 6 9 17 4 12' })),
+  error: () => svg(ICON, design({ tone: 'danger' }), path({ d: 'M18 6L6 18M6 6l12 12' })),
+  loading: () => svg(ICON, design({ tone: 'muted', motion: 'spin' }), circle({ cx: '12', cy: '12', r: '9', 'stroke-dasharray': '42.4 14.15' }))
 };
 
 const TOAST = {
   'data-toast-item': true,
-  'style-position': 'absolute',
-  'style-width': 'full',
-  'style-layout': 'row',
-  'style-gap': 'small',
-  'style-pad': 'medium',
-  'style-surface': 'overlay',
-  'style-border': 'thin',
-  'style-radius': 'medium',
-  'style-text': 'small',
-  // swipe-to-dismiss: touch-action none + no text selection
-  'style-interactive': 'drag'
+  ...design({
+    position: 'absolute',
+    width: 'full',
+    layout: 'row',
+    gap: 'small',
+    pad: 'medium',
+    surface: 'overlay',
+    border: 'thin',
+    radius: 'medium',
+    text: 'small',
+    // swipe-to-dismiss: touch-action none + no text selection
+    interactive: 'drag'
+  })
 };
 
 const setSwipe = (item, px) => item.style.setProperty('--swipe-amount', `${px}px`);
@@ -139,9 +141,11 @@ const ToastItem = component.ToastItem(({ t, index, expanded, position }) => {
         id: `toast-${t.id}`,
         'data-expanded': expanded,
         'data-front': isFront,
-        'style-inset': isTop ? 'top' : 'bottom',
-        // no transition while dragging so the toast tracks the pointer
-        'style-motion': drag.value ? undefined : 'all',
+        ...design({
+          inset: isTop ? 'top' : 'bottom',
+          // no transition while dragging so the toast tracks the pointer
+          motion: drag.value ? undefined : 'all'
+        }),
         onpointerdown: (e) => {
           const item = e.target.closest('li');
           drag.value = { y: e.clientY, at: Date.now(), amount: 0 };
@@ -174,7 +178,7 @@ const ToastItem = component.ToastItem(({ t, index, expanded, position }) => {
         }
       },
       ICONS[t.type]?.(),
-      span({ 'style-weight': 'medium' }, t.message)
+      span(design({ weight: 'medium' }), t.message)
     )
   ];
 });
@@ -209,10 +213,10 @@ export const Toaster = component.Toaster(({ id, expand = false, fixed = true, ..
       onpointerleave: () => { hovered.value = false; }
     },
     div(
-      { 'style-position': fixed ? 'fixed' : 'absolute', 'style-inset': 'fill', 'style-layer': 'top', 'style-interactive': 'inert' },
+      design({ position: fixed ? 'fixed' : 'absolute', inset: 'fill', layer: 'top', interactive: 'inert' }),
       rest,
       ...Object.entries(ZONES).map(([pos, style]) => ol(
-        { key: pos, id: `toast-zone-${pos}`, 'style-position': 'absolute', 'style-width': 'medium', 'style-margin': 'none', 'style-pad': 'none', style },
+        design({ position: 'absolute', width: 'medium', margin: 'none', pad: 'none' }), { key: pos, id: `toast-zone-${pos}`, style },
         ...list.value
           .filter((t) => (t.position || 'bottom-right') === pos)
           .map((t, index) => ToastItem({ id: `toast-item-${t.id}`, key: t.id, t, index, expanded, position: pos }))

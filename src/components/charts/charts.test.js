@@ -1,5 +1,5 @@
 
-import { component, createRoot, html } from '../../giant.js';
+import { component, createRoot, html, design } from '../../giant.js';
 import {
   ChartContainer, ChartBars, ChartLine, ChartPie, ChartRadial, ChartRadar,
   CartesianGrid, XAxis, Bar, Line, Pie, Radar, RadialBar,
@@ -24,7 +24,7 @@ const chartConfig = {
 
 // --- TEST UI SETUP ---
 const ChartsTestApp = component.ChartsTestApp(() => {
-  return div({ class: 'charts-test-wrapper', 'style-layout': 'stack', 'style-gap': 'xxlarge' },
+  return div(design({ layout: 'stack', gap: 'xxlarge' }), { class: 'charts-test-wrapper' },
 
     // 1. Bar Chart
     section({ class: 'test-section' },

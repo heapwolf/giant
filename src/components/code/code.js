@@ -1,9 +1,9 @@
-import { component, signal, html } from '../../../giant.js';
+import { component, signal, html, design } from '../../../giant.js';
 import { Button } from '../button/button.js';
 
 const { div, button, pre, span, svg, rect, path, polyline } = html;
 
-// token patterns, each with the style-tone it is highlighted in
+// token patterns, each with the design tone it is highlighted in
 const PATTERNS = [
   [/\/\*[\s\S]*?\*\//g, 'muted'], // block comment
   [/(?:^|[^:\w])(\s*\/\/.*$)/gm, 'muted'], // line comment
@@ -47,10 +47,10 @@ function highlight(code) {
 
 const ICON = { viewBox: '0 0 24 24', width: '14', height: '14', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
 const COPY_ICON = () => svg(ICON, rect({ x: '9', y: '9', width: '13', height: '13', rx: '2', ry: '2' }), path({ d: 'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1' }));
-const CHECK_ICON = () => svg({ ...ICON, 'style-tone': 'success' }, polyline({ points: '20 6 9 17 4 12' }));
+const CHECK_ICON = () => svg(ICON, design({ tone: 'success' }), polyline({ points: '20 6 9 17 4 12' }));
 
-const ROW = { 'style-layout': 'row' };
-const SHOUT = { 'style-case': 'upper', 'style-weight': 'bold' };
+const ROW = design({ layout: 'row' });
+const SHOUT = design({ case: 'upper', weight: 'bold' });
 
 export const CodeView = component.CodeView((props = {}) => {
   // `tabs`, or one tab from `exampleCode`/`code` (+ `tab1Label`) and one from `componentCode` (+ `filename`)
@@ -77,24 +77,26 @@ export const CodeView = component.CodeView((props = {}) => {
   });
 
   return div(
-    { 'style-position': 'relative', 'style-overflow': 'hidden', 'style-border': 'thin', 'style-radius': 'medium', 'style-surface': 'base' },
+    design({ position: 'relative', overflow: 'hidden', border: 'thin', radius: 'medium', surface: 'base' }),
     div(
-      { ...ROW, 'style-justify': 'between', 'style-pad-inline': 'medium', 'style-divider': 'bottom' },
+      ROW, design({ justify: 'between', padInline: 'medium', divider: 'bottom' }),
       div(
-        { ...ROW, 'style-gap': 'large' },
+        ROW, design({ gap: 'large' }),
         ...tabs.map((tab, idx) => button({
           key: `tab-${idx}`,
           type: 'button',
           'data-state': idx === active ? 'active' : 'inactive',
-          'style-tone': idx === active ? 'neutral' : 'muted',
-          'style-emphasis': 'ghost',
-          'style-font': 'mono',
-          'style-case': 'upper',
-          'style-text': 'small',
-          'style-tracking': 'wide',
-          'style-weight': idx === active ? 'bold' : 'regular',
-          'style-pad-block': 'small',
-          'style-motion': 'colors',
+          ...design({
+            tone: idx === active ? 'neutral' : 'muted',
+            emphasis: 'ghost',
+            font: 'mono',
+            case: 'upper',
+            text: 'small',
+            tracking: 'wide',
+            weight: idx === active ? 'bold' : 'regular',
+            padBlock: 'small',
+            motion: 'colors'
+          }),
           onclick: () => {
             activeTab.value = idx;
             expanded.value = false;
@@ -102,44 +104,46 @@ export const CodeView = component.CodeView((props = {}) => {
         }, tab.label))
       ),
       div(
-        { ...ROW, 'style-gap': 'small' },
+        ROW, design({ gap: 'small' }),
         expandable ? Button({
-          variant: 'ghost', size: 'sm', 'style-tone': 'muted', ...SHOUT,
+          variant: 'ghost', size: 'sm', ...design({ tone: 'muted' }), ...SHOUT,
           onclick: () => { expanded.value = !expanded.value; }
         }, isExpanded ? 'Collapse' : 'Expand') : null,
-        Button({ variant: 'ghost', size: 'icon', 'style-tone': 'muted', 'aria-label': 'Copy code', onclick: copy },
+        Button(design({ tone: 'muted' }), { variant: 'ghost', size: 'icon', 'aria-label': 'Copy code', onclick: copy },
           copied.value ? CHECK_ICON() : COPY_ICON())
       )
     ),
     div(
-      { 'style-position': 'relative', 'style-overflow': 'hidden', 'style-max-height': isExpanded ? undefined : 'medium' },
+      design({ position: 'relative', overflow: 'hidden', maxHeight: isExpanded ? undefined : 'medium' }),
       pre(
-        { 'style-font': 'mono', 'style-text': 'small', 'style-margin': 'none', 'style-pad': 'large', 'style-overflow': 'auto' },
+        design({ font: 'mono', text: 'small', margin: 'none', pad: 'large', overflow: 'auto' }),
         lines.map((tokens, idx) => div(
-          { key: idx, ...ROW, 'style-align': 'start', 'style-gap': 'large' },
+          { key: idx }, ROW, design({ align: 'start', gap: 'large' }),
           span(
             // TODO(style): no gutter width; a narrow `style-width` step (2rem) would replace this.
-            { 'style-tone': 'muted', 'style-interactive': 'static', 'style-text-align': 'end', 'style-flex': 'none', style: { width: '2rem' } },
+            design({ tone: 'muted', interactive: 'static', textAlign: 'end', flex: 'none' }), { style: { width: '2rem' } },
             String(idx + 1)
           ),
-          span({ 'style-wrap': 'pre' },
-            ...tokens.map((t, i) => span({ key: i, 'style-tone': t.tone }, t.value)))
+          span(design({ wrap: 'pre' }),
+            ...tokens.map((t, i) => span(design({ tone: t.tone }), { key: i }, t.value)))
         ))
       ),
       isExpanded ? null : div(
         {
           ...ROW,
-          'style-position': 'absolute',
-          'style-inset': 'bottom',
-          'style-width': 'full',
-          'style-justify': 'center',
-          'style-align': 'end',
-          'style-pad-block': 'large',
+          ...design({
+            position: 'absolute',
+            inset: 'bottom',
+            width: 'full',
+            justify: 'center',
+            align: 'end',
+            padBlock: 'large'
+          }),
           // TODO(style): no fade surface or fixed height; a `style-surface="fade"` would replace this.
           style: { height: '120px', background: 'linear-gradient(to bottom, transparent, var(--bg) 90%)' }
         },
         Button({
-          variant: 'outline', size: 'sm', 'style-surface': 'raised', ...SHOUT,
+          variant: 'outline', size: 'sm', ...design({ surface: 'raised' }), ...SHOUT,
           onclick: () => { expanded.value = true; }
         }, 'Show full code')
       )

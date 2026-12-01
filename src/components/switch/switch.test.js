@@ -1,4 +1,4 @@
-import { component, createRoot, html, signal } from '../../giant.js';
+import { component, createRoot, html, signal, design } from '../../giant.js';
 import { Switch } from './switch.js';
 
 const { div, span } = html;
@@ -12,7 +12,7 @@ export async function testSwitch(mountPoint, assert) {
     controlledSignal = signal.checkedState(true);
 
     return div(
-      { 'style-layout': 'stack', 'style-gap': 'large' },
+      design({ layout: 'stack', gap: 'large' }),
 
       // 1. Uncontrolled Switch
       Switch({

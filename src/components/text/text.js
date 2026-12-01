@@ -1,25 +1,25 @@
-import { component, html } from '../../../giant.js';
+import { component, html, design } from '../../../giant.js';
 
-// prop → style attribute; values are the attribute's vocabulary
+// prop → design key; values are that key's vocabulary
 const PROPS = {
-  size: 'style-text',
-  weight: 'style-weight',
-  align: 'style-text-align',
-  leading: 'style-leading',
-  tracking: 'style-tracking',
-  transform: 'style-case',
-  decoration: 'style-decoration',
-  wrap: 'style-wrap',
-  color: 'style-tone'
+  size: 'text',
+  weight: 'weight',
+  align: 'textAlign',
+  leading: 'leading',
+  tracking: 'tracking',
+  transform: 'case',
+  decoration: 'decoration',
+  wrap: 'wrap',
+  color: 'tone'
 };
 
 export const Text = component.Text((props = {}, ...children) => {
   /**
    * Polymorphic typography. `as` picks the tag (default p); every other prop
-   * in PROPS sets the matching style-* attribute, e.g. size: 'large', color: 'muted'.
+   * in PROPS sets the matching design key, e.g. size: 'large', color: 'muted'.
    */
   const { as = 'p', size = 'medium', weight = 'regular', ...rest } = props;
-  const attrs = {};
-  for (const [k, v] of Object.entries({ size, weight, ...rest })) attrs[PROPS[k] || k] = v;
-  return (html[as] || html.p)(attrs, ...children);
+  const d = {}, attrs = {};
+  for (const [k, v] of Object.entries({ size, weight, ...rest })) k in PROPS ? d[PROPS[k]] = v : attrs[k] = v;
+  return (html[as] || html.p)(design(d), attrs, ...children);
 });

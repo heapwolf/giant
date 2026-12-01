@@ -1,14 +1,14 @@
-import { component, html } from '../../../giant.js';
+import { component, html, design } from '../../../giant.js';
 
 export const Separator = component.Separator((props = {}) => {
   const { orientation = 'horizontal', decorative = true, ...rest } = props;
   const horizontal = orientation === 'horizontal';
 
   return html.div({
-    'style-flex': 'none',
+    ...design({ flex: 'none' }),
     ...(horizontal
-      ? { 'style-divider': 'top', 'style-width': 'full' }
-      : { 'style-divider': 'start', 'style-height': 'full' }),
+      ? design({ divider: 'top', width: 'full' })
+      : design({ divider: 'start', height: 'full' })),
     ...rest,
     role: decorative ? 'none' : 'separator',
     'aria-orientation': decorative ? undefined : orientation,

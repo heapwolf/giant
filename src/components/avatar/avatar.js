@@ -1,4 +1,4 @@
-import { component, html, signal } from '../../../giant.js';
+import { component, html, signal, design } from '../../../giant.js';
 
 const { div, img } = html;
 
@@ -39,12 +39,14 @@ const generateAvatar = (value) => {
 
 /** `generate` (any stable string, e.g. an email) renders a deterministic avatar with `alt` (default: the string). */
 export const Avatar = component.Avatar(({ generate, alt, ...props } = {}, ...children) => div({
-  'style-position': 'relative',
-  'style-layout': 'inline',
-  'style-size': 'medium',
-  'style-overflow': 'hidden',
-  'style-radius': 'round',
-  'style-surface': 'muted',
+  ...design({
+    position: 'relative',
+    layout: 'inline',
+    size: 'medium',
+    overflow: 'hidden',
+    radius: 'round',
+    surface: 'muted'
+  }),
   ...props
 }, generate ? AvatarImage({ src: generateAvatar(generate), alt: alt ?? String(generate), draggable: 'false' }) : null, ...children));
 
@@ -60,11 +62,13 @@ export const AvatarImage = component.AvatarImage((props = {}) => {
   if (hasError.value) return null;
 
   return img({
-    'style-position': 'absolute',
-    'style-inset': 'fill',
-    'style-width': 'full',
-    'style-height': 'full',
-    'style-fit': 'cover',
+    ...design({
+      position: 'absolute',
+      inset: 'fill',
+      width: 'full',
+      height: 'full',
+      fit: 'cover'
+    }),
     alt: '',
     ...props,
     onerror: () => { hasError.value = true; }
@@ -72,11 +76,13 @@ export const AvatarImage = component.AvatarImage((props = {}) => {
 });
 
 export const AvatarFallback = component.AvatarFallback((props = {}, ...children) => div({
-  'style-layout': 'row',
-  'style-justify': 'center',
-  'style-width': 'full',
-  'style-height': 'full',
-  'style-tone': 'muted',
-  'style-weight': 'medium',
+  ...design({
+    layout: 'row',
+    justify: 'center',
+    width: 'full',
+    height: 'full',
+    tone: 'muted',
+    weight: 'medium'
+  }),
   ...props
 }, ...children));

@@ -1,4 +1,4 @@
-import { component, html, signal } from '../../../giant.js';
+import { component, html, signal, design } from '../../../giant.js';
 
 const { div, button, h2, p, svg, path } = html;
 
@@ -77,15 +77,17 @@ export const Dialog = component.Dialog((props, ...children) => {
         role: 'dialog',
         'data-backdrop': true,
         'aria-modal': 'true',
-        'style-layout': 'center',
-        'style-position': 'fixed',
-        'style-inset': 'fill',
-        'style-layer': 'modal',
-        'style-pad': 'medium',
-        'style-surface': 'scrim',
-        // fade-out also slides DialogContent back out (see giant.css)
-        'style-motion': isClosing.value ? 'fade-out' : 'fade-in',
-        'style-interactive': isClosing.value ? 'inert' : undefined
+        ...design({
+          layout: 'center',
+          position: 'fixed',
+          inset: 'fill',
+          layer: 'modal',
+          pad: 'medium',
+          surface: 'scrim',
+          // fade-out also slides DialogContent back out (see giant.css)
+          motion: isClosing.value ? 'fade-out' : 'fade-in',
+          interactive: isClosing.value ? 'inert' : undefined
+        })
       },
       rest,
       {
@@ -103,17 +105,17 @@ export const DialogContent = component.DialogContent((props, ...children) => {
   const { hideCloseButton = false, ...rest } = props;
 
   return div(
-    {
-      'style-position': 'relative',
-      'style-layout': 'stack',
-      'style-gap': 'large',
-      'style-width': 'full',
-      'style-max-width': 'large',
-      'style-pad': 'large',
-      'style-surface': 'overlay',
-      'style-radius': 'medium',
-      'style-motion': 'slide-in'
-    },
+    design({
+      position: 'relative',
+      layout: 'stack',
+      gap: 'large',
+      width: 'full',
+      maxWidth: 'large',
+      pad: 'large',
+      surface: 'overlay',
+      radius: 'medium',
+      motion: 'slide-in'
+    }),
     rest,
     { 'data-dialog-content': 'true' },
     ...children,
@@ -122,12 +124,14 @@ export const DialogContent = component.DialogContent((props, ...children) => {
         type: 'button',
         'aria-label': 'Close',
         'data-dialog-close': 'true',
-        'style-position': 'absolute',
-        'style-layout': 'inline',
-        'style-pad': 'xsmall',
-        'style-radius': 'small',
-        'style-tone': 'muted',
-        'style-emphasis': 'ghost',
+        ...design({
+          position: 'absolute',
+          layout: 'inline',
+          pad: 'xsmall',
+          radius: 'small',
+          tone: 'muted',
+          emphasis: 'ghost'
+        }),
         // TODO(style): no corner placement (top/end inset)
         style: { top: 'var(--space-medium)', insetInlineEnd: 'var(--space-medium)' }
       },
@@ -140,16 +144,16 @@ export const DialogContent = component.DialogContent((props, ...children) => {
 });
 
 export const DialogHeader = component.DialogHeader((props, ...children) =>
-  div({ 'style-layout': 'stack', 'style-gap': 'small', 'style-text-align': 'start' }, props, ...children));
+  div(design({ layout: 'stack', gap: 'small', textAlign: 'start' }), props, ...children));
 
 export const DialogFooter = component.DialogFooter((props, ...children) =>
-  div({ 'style-layout': 'row', 'style-justify': 'end', 'style-gap': 'small' }, props, ...children));
+  div(design({ layout: 'row', justify: 'end', gap: 'small' }), props, ...children));
 
 export const DialogTitle = component.DialogTitle((props, ...children) =>
-  h2({ 'style-text': 'large', 'style-weight': 'semibold', 'style-leading': 'tight', 'style-tracking': 'tight', 'style-margin': 'none' }, props, ...children));
+  h2(design({ text: 'large', weight: 'semibold', leading: 'tight', tracking: 'tight', margin: 'none' }), props, ...children));
 
 export const DialogDescription = component.DialogDescription((props, ...children) =>
-  p({ 'style-text': 'small', 'style-tone': 'muted', 'style-margin': 'none' }, props, ...children));
+  p(design({ text: 'small', tone: 'muted', margin: 'none' }), props, ...children));
 
 // Marks the child control so clicking it closes the dialog; DialogAction also returns `value` from open().
 const mark = (child, attributes) => {

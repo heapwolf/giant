@@ -1,4 +1,4 @@
-import { component, html, signal } from '../../../giant.js';
+import { component, html, signal, design } from '../../../giant.js';
 import { InputGroup } from '../input/input.js';
 
 const { input, span, svg, path, rect, circle, line } = html;
@@ -73,15 +73,17 @@ export const CreditCardInput = component.CreditCardInput((props) => {
       clear: () => { text.value = ''; },
       setInvalid: (st) => { isInvalid.value = !!st; },
     },
-    { 'style-layout': 'block', 'style-width': 'full' },
+    design({ layout: 'block', width: 'full' }),
     InputGroup({ invalid: isInvalid.value, disabled },
       input({
-        'style-flex': 'grow',
-        'style-font': 'mono',
-        'style-text': 'small',
-        'style-pad-block': 'small',
-        'style-pad-inline': 'small',
-        'style-tone': isInvalid.value ? 'danger' : undefined,
+        ...design({
+          flex: 'grow',
+          font: 'mono',
+          text: 'small',
+          padBlock: 'small',
+          padInline: 'small',
+          tone: isInvalid.value ? 'danger' : undefined
+        }),
         ...rest,
         type: 'text',
         inputmode: 'numeric',
@@ -91,7 +93,7 @@ export const CreditCardInput = component.CreditCardInput((props) => {
         'aria-invalid': String(isInvalid.value),
         oninput: handleInput,
       }),
-      span({ 'style-layout': 'row', 'style-pad-inline': 'small', 'style-tone': isInvalid.value ? undefined : 'muted' }, cardIcon(isInvalid.value, text.value))
+      span(design({ layout: 'row', padInline: 'small', tone: isInvalid.value ? undefined : 'muted' }), cardIcon(isInvalid.value, text.value))
     )
   ];
 });

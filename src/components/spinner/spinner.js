@@ -1,4 +1,4 @@
-import { component, html } from '../../../giant.js';
+import { component, html, design } from '../../../giant.js';
 
 const SIZES = { sm: '16px', md: '24px', lg: '32px', xl: '48px' };
 
@@ -27,8 +27,10 @@ export const Spinner = component.Spinner(function (props = {}) {
   const px = SIZES[size] || size;
 
   return html.svg({
-    'style-tone': 'muted',
-    'style-motion': 'spin',
+    ...design({
+      tone: 'muted',
+      motion: 'spin'
+    }),
     ...rest,
     width: px,
     height: px,

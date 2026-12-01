@@ -1,4 +1,4 @@
-import { component, html, signal } from '../../../giant.js';
+import { component, html, signal, design } from '../../../giant.js';
 
 const { span, input, svg, path } = html;
 
@@ -10,7 +10,7 @@ export const CheckboxIndicator = ({ isChecked }) =>
       'stroke-width': '4', 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
       'data-state': isChecked ? 'checked' : 'unchecked',
     },
-    isChecked && path({ d: 'M20 6 L9 17 L4 12', 'style-motion': 'fade-in' })
+    isChecked && path(design({ motion: 'fade-in' }), { d: 'M20 6 L9 17 L4 12' })
   );
 
 export const Checkbox = component.Checkbox((props, ...children) => {
@@ -49,10 +49,12 @@ export const Checkbox = component.Checkbox((props, ...children) => {
     },
     span(
       {
-        'style-layout': 'inline',
-        'style-gap': 'small',
-        'style-position': 'relative',
-        'style-interactive': isDisabled.value ? 'disabled' : 'clickable',
+        ...design({
+          layout: 'inline',
+          gap: 'small',
+          position: 'relative',
+          interactive: isDisabled.value ? 'disabled' : 'clickable'
+        }),
         ...rest,
         'data-checkbox-root': true,
         role: 'checkbox',
@@ -66,17 +68,19 @@ export const Checkbox = component.Checkbox((props, ...children) => {
       // native input for form submission and `required` validation
       input({
         id, type: 'checkbox', name, value, checked: isChecked.value, required, disabled: isDisabled.value,
-        tabindex: '-1', 'aria-hidden': 'true', 'style-visibility': 'screen-reader',
+        tabindex: '-1', 'aria-hidden': 'true', ...design({ visibility: 'screen-reader' }),
       }),
       span(
         {
           'aria-hidden': 'true',
-          'style-layout': 'inline',
-          'style-size': 'xsmall',
-          'style-radius': 'small',
-          'style-border': 'thin',
-          'style-motion': 'colors',
-          ...(isChecked.value ? { 'style-emphasis': 'solid' } : { 'style-surface': 'raised' }),
+          ...design({
+            layout: 'inline',
+            size: 'xsmall',
+            radius: 'small',
+            border: 'thin',
+            motion: 'colors'
+          }),
+          ...(isChecked.value ? design({ emphasis: 'solid' }) : design({ surface: 'raised' })),
         },
         CheckboxIndicator({ isChecked: isChecked.value })
       ),

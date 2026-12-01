@@ -1,8 +1,8 @@
-import { component, html, signal } from '../../../giant.js';
+import { component, html, signal, design } from '../../../giant.js';
 
 const { div } = html;
 
-// The fill inherits style-tone from the root, e.g. Progress({ 'style-tone': 'success' }).
+// The fill inherits the root's tone, e.g. Progress(design({ tone: 'success' })).
 export const Progress = component.Progress((props = {}) => {
   const { value = null, max = 100, style = {}, ...rest } = props;
 
@@ -28,11 +28,13 @@ export const Progress = component.Progress((props = {}) => {
     },
     div(
       {
-        'style-position': 'relative',
-        'style-width': 'full',
-        'style-overflow': 'hidden',
-        'style-radius': 'round',
-        'style-surface': 'muted',
+        ...design({
+          position: 'relative',
+          width: 'full',
+          overflow: 'hidden',
+          radius: 'round',
+          surface: 'muted'
+        }),
         ...rest,
         role: 'progressbar',
         'aria-valuemin': '0',
@@ -43,9 +45,11 @@ export const Progress = component.Progress((props = {}) => {
         style: { height: '0.75rem', ...style }
       },
       div({
-        'style-height': 'full',
-        'style-emphasis': 'solid',
-        'style-motion': 'all',
+        ...design({
+          height: 'full',
+          emphasis: 'solid',
+          motion: 'all'
+        }),
         'data-state': state,
         style: indeterminate ? undefined : { transform: `translateX(${(safe / m) * 100 - 100}%)` }
       })

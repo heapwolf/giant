@@ -1,4 +1,4 @@
-import { component, match } from '../../giant.js';
+import { component, match, design } from '../../giant.js';
 
 import { Button } from './button/button.js';
 import { Text } from './text/text.js';
@@ -145,28 +145,28 @@ export const COMPONENTS = [
     render: [
       // Only one item open at a time; clicking the open item collapses it.
       function AccordionSingle(state) {
-        return Accordion({ type: 'single', collapsible: true, 'style-width': 'full', 'style-max-width': 'medium' },
-          AccordionItem({ value: 'item-1' }, AccordionTrigger('Is it accessible?'), AccordionContent({ 'style-tone': 'muted' }, 'Yes. It follows WAI-ARIA design patterns.')),
-          AccordionItem({ value: 'item-2' }, AccordionTrigger('Is it styled?'), AccordionContent({ 'style-tone': 'muted' }, 'Yes. It comes with default styles.')),
-          AccordionItem({ value: 'item-3' }, AccordionTrigger('Is it animated?'), AccordionContent({ 'style-tone': 'muted' }, 'Yes. It has smooth animations.'))
+        return Accordion(design({ width: 'full', maxWidth: 'medium' }), { type: 'single', collapsible: true },
+          AccordionItem({ value: 'item-1' }, AccordionTrigger('Is it accessible?'), AccordionContent(design({ tone: 'muted' }), 'Yes. It follows WAI-ARIA design patterns.')),
+          AccordionItem({ value: 'item-2' }, AccordionTrigger('Is it styled?'), AccordionContent(design({ tone: 'muted' }), 'Yes. It comes with default styles.')),
+          AccordionItem({ value: 'item-3' }, AccordionTrigger('Is it animated?'), AccordionContent(design({ tone: 'muted' }), 'Yes. It has smooth animations.'))
         );
       },
 
       // Several items can be open at once.
       function AccordionMultiple(state) {
-        return Accordion({ type: 'multiple', 'style-width': 'full', 'style-max-width': 'medium' },
-          AccordionItem({ value: 'item-1' }, AccordionTrigger('Is it accessible?'), AccordionContent({ 'style-tone': 'muted' }, 'Yes. It follows WAI-ARIA design patterns.')),
-          AccordionItem({ value: 'item-2' }, AccordionTrigger('Is it styled?'), AccordionContent({ 'style-tone': 'muted' }, 'Yes. It comes with default styles.')),
-          AccordionItem({ value: 'item-3' }, AccordionTrigger('Is it animated?'), AccordionContent({ 'style-tone': 'muted' }, 'Yes. It has smooth animations.'))
+        return Accordion(design({ width: 'full', maxWidth: 'medium' }), { type: 'multiple' },
+          AccordionItem({ value: 'item-1' }, AccordionTrigger('Is it accessible?'), AccordionContent(design({ tone: 'muted' }), 'Yes. It follows WAI-ARIA design patterns.')),
+          AccordionItem({ value: 'item-2' }, AccordionTrigger('Is it styled?'), AccordionContent(design({ tone: 'muted' }), 'Yes. It comes with default styles.')),
+          AccordionItem({ value: 'item-3' }, AccordionTrigger('Is it animated?'), AccordionContent(design({ tone: 'muted' }), 'Yes. It has smooth animations.'))
         );
       },
 
       // Starts open on item 2; one item always stays open.
       function AccordionNonCollapsible(state) {
-        return Accordion({ type: 'single', collapsible: false, defaultValue: 'item-2', 'style-width': 'full', 'style-max-width': 'medium' },
-          AccordionItem({ value: 'item-1' }, AccordionTrigger('Is it accessible?'), AccordionContent({ 'style-tone': 'muted' }, 'Yes. It follows WAI-ARIA design patterns.')),
-          AccordionItem({ value: 'item-2' }, AccordionTrigger('Is it styled?'), AccordionContent({ 'style-tone': 'muted' }, 'Yes. It comes with default styles.')),
-          AccordionItem({ value: 'item-3' }, AccordionTrigger('Is it animated?'), AccordionContent({ 'style-tone': 'muted' }, 'Yes. It has smooth animations.'))
+        return Accordion(design({ width: 'full', maxWidth: 'medium' }), { type: 'single', collapsible: false, defaultValue: 'item-2' },
+          AccordionItem({ value: 'item-1' }, AccordionTrigger('Is it accessible?'), AccordionContent(design({ tone: 'muted' }), 'Yes. It follows WAI-ARIA design patterns.')),
+          AccordionItem({ value: 'item-2' }, AccordionTrigger('Is it styled?'), AccordionContent(design({ tone: 'muted' }), 'Yes. It comes with default styles.')),
+          AccordionItem({ value: 'item-3' }, AccordionTrigger('Is it animated?'), AccordionContent(design({ tone: 'muted' }), 'Yes. It has smooth animations.'))
         );
       }
     ]
@@ -182,7 +182,7 @@ export const COMPONENTS = [
     state: "Stateless (Pure UI)",
     exports: [Alert, AlertTitle, AlertDescription],
     render: function AlertsExample(state) {
-      return div({ 'style-layout': 'stack', 'style-gap': 'medium', 'style-width': 'full' },
+      return div(design({ layout: 'stack', gap: 'medium', width: 'full' }),
         Alert(AlertTitle('Heads up!'), AlertDescription('You can add components to your app.')),
         Alert({ variant: 'destructive' }, AlertTitle('Error'), AlertDescription('Something went wrong.'))
       );
@@ -199,8 +199,8 @@ export const COMPONENTS = [
     state: "Stateless (Pure UI)",
     exports: [Button],
     render: function ButtonExample(state) {
-      return div({ 'style-layout': 'stack', 'style-gap': 'medium', 'style-align': 'center', 'style-width': 'full' },
-        div({ 'style-layout': 'cluster', 'style-gap': 'medium', 'style-justify': 'center' },
+      return div(design({ layout: 'stack', gap: 'medium', align: 'center', width: 'full' }),
+        div(design({ layout: 'cluster', gap: 'medium', justify: 'center' }),
           Button('Primary'),
           Button({ variant: 'secondary' }, 'Secondary'),
           Button({ disabled: true }, 'Disabled'),
@@ -210,7 +210,7 @@ export const COMPONENTS = [
           Button({ variant: 'destructive' }, 'Destructive'),
           Button({ variant: 'attention' }, 'Attention')
         ),
-        div({ 'style-layout': 'cluster', 'style-gap': 'medium', 'style-justify': 'center' },
+        div(design({ layout: 'cluster', gap: 'medium', justify: 'center' }),
           Button({ size: 'sm' }, 'Small'),
           Button({ size: 'md' }, 'Medium'),
           Button({ size: 'lg' }, 'Large'),
@@ -240,7 +240,7 @@ export const COMPONENTS = [
 
       // variant: default | outline | transparent | sunk
       function CardVariants(state) {
-        return div({ 'style-layout': 'grid', 'style-gap': 'medium', 'style-width': 'full' },
+        return div(design({ layout: 'grid', gap: 'medium', width: 'full' }),
           ...['default', 'outline', 'transparent', 'sunk'].map((variant) => Card({ variant }, CardHeader(CardTitle(variant))))
         );
       }
@@ -263,7 +263,7 @@ export const COMPONENTS = [
         ];
         const chartConfig = { desktop: { label: "Desktop", color: 'var(--series-1)' } };
 
-        return Card({ 'style-width': 'full', 'style-max-width': 'large' },
+        return Card(design({ width: 'full', maxWidth: 'large' }),
           CardHeader(CardTitle('Bar Chart - Simple')),
           CardContent(
             ChartContainer({ config: chartConfig, style: { height: '250px' } },
@@ -289,7 +289,7 @@ export const COMPONENTS = [
           mobile: { label: "Mobile", color: 'var(--series-2)' }
         };
 
-        return Card({ 'style-width': 'full', 'style-max-width': 'large' },
+        return Card(design({ width: 'full', maxWidth: 'large' }),
           CardHeader(CardTitle('Line Chart - Multiple')),
           CardContent(
             ChartContainer({ config: chartConfig, style: { height: '250px' } },
@@ -315,9 +315,9 @@ export const COMPONENTS = [
         ];
         const chartConfig = { visitors: { label: "Visitors" } };
 
-        return Card({ 'style-width': 'full', 'style-max-width': 'large' },
-          CardHeader({ 'style-align': 'center' }, CardTitle('Donut Chart')),
-          CardContent({ 'style-layout': 'row', 'style-justify': 'center' },
+        return Card(design({ width: 'full', maxWidth: 'large' }),
+          CardHeader(design({ align: 'center' }), CardTitle('Donut Chart')),
+          CardContent(design({ layout: 'row', justify: 'center' }),
             ChartContainer({ config: chartConfig, style: { height: '300px', width: '300px' } },
               ChartPie({ data: chartData, config: chartConfig, width: 300, height: 300 },
                 ChartTooltip(),
@@ -346,18 +346,18 @@ export const COMPONENTS = [
           mobile: { label: "Mobile", color: 'var(--series-2)' }
         };
 
-        const Toggle = (label, key) => div({ 'style-layout': 'row', 'style-justify': 'between', 'style-width': 'full' },
+        const Toggle = (label, key) => div(design({ layout: 'row', justify: 'between', width: 'full' }),
           Label(label),
           Switch({ checked: state[key], onChange: (checked) => { state[key] = checked; } })
         );
         const fillOpacity = state.radarLinesOnly ? 0 : 0.6;
 
-        return Card({ 'style-width': 'full', 'style-max-width': 'xlarge' },
+        return Card(design({ width: 'full', maxWidth: 'xlarge' }),
           CardHeader(CardTitle('Radar Chart Explorer'), CardDescription('Toggle properties to test all radar variations.')),
-          CardContent({ 'style-layout': 'cluster', 'style-align': 'stretch', 'style-gap': 'xlarge' },
-            div({ 'style-layout': 'stack', 'style-gap': 'small', 'style-flex': 'grow', 'style-divider': 'end', 'style-pad-inline': 'medium', style: { minWidth: '220px' } },
+          CardContent(design({ layout: 'cluster', align: 'stretch', gap: 'xlarge' }),
+            div(design({ layout: 'stack', gap: 'small', flex: 'grow', divider: 'end', padInline: 'medium' }), { style: { minWidth: '220px' } },
               Toggle('Show Grid', 'radarGrid'),
-              div({ 'style-layout': 'row', 'style-justify': 'between', 'style-width': 'full' },
+              div(design({ layout: 'row', justify: 'between', width: 'full' }),
                 Label('Grid Type: Circle'),
                 Switch({ checked: state.radarGridType === 'circle', onChange: (checked) => { state.radarGridType = checked ? 'circle' : 'polygon'; } })
               ),
@@ -369,8 +369,8 @@ export const COMPONENTS = [
               Toggle('Multiple Series', 'radarMultiple'),
               Toggle('Show Legend', 'radarLegend')
             ),
-            div({ 'style-layout': 'row', 'style-justify': 'center', 'style-flex': 'grow', style: { minWidth: '300px' } },
-              ChartContainer({ config: chartConfig, 'style-width': 'full', 'style-max-width': 'medium', style: { height: '350px' } },
+            div(design({ layout: 'row', justify: 'center', flex: 'grow' }), { style: { minWidth: '300px' } },
+              ChartContainer(design({ width: 'full', maxWidth: 'medium' }), { config: chartConfig, style: { height: '350px' } },
                 ChartRadar({ data: chartData, config: chartConfig, width: 400, height: 350 },
                   ChartTooltip(),
                   state.radarGrid && PolarGrid({
@@ -399,9 +399,9 @@ export const COMPONENTS = [
           { browser: "Other", visitors: 90, fill: 'var(--series-5)' },
         ];
 
-        return Card({ 'style-width': 'full', 'style-max-width': 'medium' },
+        return Card(design({ width: 'full', maxWidth: 'medium' }),
           CardHeader(CardTitle('Radial Chart'), CardDescription('January - June 2024')),
-          CardContent({ 'style-layout': 'row', 'style-justify': 'center' },
+          CardContent(design({ layout: 'row', justify: 'center' }),
             ChartContainer({ config: { visitors: { label: "Visitors" } }, style: { height: '300px', width: '300px' } },
               ChartRadial({ data, width: 300, height: 300, innerRadius: '30%', outerRadius: '90%' },
                 ChartTooltip(),
@@ -409,9 +409,9 @@ export const COMPONENTS = [
               )
             )
           ),
-          CardFooter({ 'style-layout': 'stack', 'style-align': 'center', 'style-gap': 'small', 'style-text': 'small' },
-            div({ 'style-weight': 'medium' }, "Trending up by 5.2% this month ↗"),
-            div({ 'style-tone': 'muted' }, "Showing total visitors for the last 6 months")
+          CardFooter(design({ layout: 'stack', align: 'center', gap: 'small', text: 'small' }),
+            div(design({ weight: 'medium' }), "Trending up by 5.2% this month ↗"),
+            div(design({ tone: 'muted' }), "Showing total visitors for the last 6 months")
           )
         );
       },
@@ -425,9 +425,9 @@ export const COMPONENTS = [
           { browser: "Other", visitors: 90, fill: 'var(--series-5)' },
         ];
 
-        return Card({ 'style-width': 'full', 'style-max-width': 'medium' },
+        return Card(design({ width: 'full', maxWidth: 'medium' }),
           CardHeader(CardTitle('Radial Chart - Label'), CardDescription('January - June 2024')),
-          CardContent({ 'style-layout': 'row', 'style-justify': 'center' },
+          CardContent(design({ layout: 'row', justify: 'center' }),
             ChartContainer({ config: { visitors: { label: "Visitors" } }, style: { height: '300px', width: '300px' } },
               ChartRadial({ data, width: 300, height: 300, innerRadius: '30%', outerRadius: '90%' },
                 ChartTooltip(),
@@ -435,9 +435,9 @@ export const COMPONENTS = [
               )
             )
           ),
-          CardFooter({ 'style-layout': 'stack', 'style-align': 'center', 'style-gap': 'small', 'style-text': 'small' },
-            div({ 'style-weight': 'medium' }, "Trending up by 5.2% this month ↗"),
-            div({ 'style-tone': 'muted' }, "Showing total visitors for the last 6 months")
+          CardFooter(design({ layout: 'stack', align: 'center', gap: 'small', text: 'small' }),
+            div(design({ weight: 'medium' }), "Trending up by 5.2% this month ↗"),
+            div(design({ tone: 'muted' }), "Showing total visitors for the last 6 months")
           )
         );
       },
@@ -449,9 +449,9 @@ export const COMPONENTS = [
           { browser: "Firefox", visitors: 187, fill: 'var(--series-3)' },
         ];
 
-        return Card({ 'style-width': 'full', 'style-max-width': 'medium' },
+        return Card(design({ width: 'full', maxWidth: 'medium' }),
           CardHeader(CardTitle('Radial Chart - Grid'), CardDescription('January - June 2024')),
-          CardContent({ 'style-layout': 'row', 'style-justify': 'center' },
+          CardContent(design({ layout: 'row', justify: 'center' }),
             ChartContainer({ config: { visitors: { label: "Visitors" } }, style: { height: '300px', width: '300px' } },
               ChartRadial({ data, width: 300, height: 300, innerRadius: '30%', outerRadius: '90%' },
                 PolarGrid({ gridLines: 12 }),
@@ -460,9 +460,9 @@ export const COMPONENTS = [
               )
             )
           ),
-          CardFooter({ 'style-layout': 'stack', 'style-align': 'center', 'style-gap': 'small', 'style-text': 'small' },
-            div({ 'style-weight': 'medium' }, "Trending up by 5.2% this month ↗"),
-            div({ 'style-tone': 'muted' }, "Showing total visitors for the last 6 months")
+          CardFooter(design({ layout: 'stack', align: 'center', gap: 'small', text: 'small' }),
+            div(design({ weight: 'medium' }), "Trending up by 5.2% this month ↗"),
+            div(design({ tone: 'muted' }), "Showing total visitors for the last 6 months")
           )
         );
       },
@@ -470,23 +470,23 @@ export const COMPONENTS = [
       function RadialChartText(state) {
         const data = [{ browser: "Safari", visitors: 200, fill: 'var(--series-1)' }];
 
-        return Card({ 'style-width': 'full', 'style-max-width': 'medium' },
+        return Card(design({ width: 'full', maxWidth: 'medium' }),
           CardHeader(CardTitle('Radial Chart - Text'), CardDescription('January - June 2024')),
-          CardContent({ 'style-layout': 'row', 'style-justify': 'center' },
-            ChartContainer({ config: { visitors: { label: "Visitors" } }, 'style-position': 'relative', style: { height: '300px', width: '300px' } },
+          CardContent(design({ layout: 'row', justify: 'center' }),
+            ChartContainer(design({ position: 'relative' }), { config: { visitors: { label: "Visitors" } }, style: { height: '300px', width: '300px' } },
               ChartRadial({ data, max: 250, width: 300, height: 300, innerRadius: '70%', outerRadius: '80%' },
                 ChartTooltip(),
                 RadialBar({ dataKey: 'visitors', nameKey: 'browser' })
               ),
-              div({ 'style-position': 'absolute', 'style-inset': 'fill', 'style-layout': 'stack', 'style-justify': 'center', 'style-align': 'center', 'style-interactive': 'inert' },
-                div({ 'style-weight': 'bold', 'style-text': 'xxlarge', 'style-leading': 'tight' }, "200"),
-                div({ 'style-tone': 'muted', 'style-text': 'small' }, "Visitors")
+              div(design({ position: 'absolute', inset: 'fill', layout: 'stack', justify: 'center', align: 'center', interactive: 'inert' }),
+                div(design({ weight: 'bold', text: 'xxlarge', leading: 'tight' }), "200"),
+                div(design({ tone: 'muted', text: 'small' }), "Visitors")
               )
             )
           ),
-          CardFooter({ 'style-layout': 'stack', 'style-align': 'center', 'style-gap': 'small', 'style-text': 'small' },
-            div({ 'style-weight': 'medium' }, "Trending up by 5.2% this month ↗"),
-            div({ 'style-tone': 'muted' }, "Showing total visitors for the last 6 months")
+          CardFooter(design({ layout: 'stack', align: 'center', gap: 'small', text: 'small' }),
+            div(design({ weight: 'medium' }), "Trending up by 5.2% this month ↗"),
+            div(design({ tone: 'muted' }), "Showing total visitors for the last 6 months")
           )
         );
       },
@@ -495,23 +495,23 @@ export const COMPONENTS = [
       function RadialChartShape(state) {
         const data = [{ browser: "Safari", visitors: 1260, fill: 'var(--series-1)' }];
 
-        return Card({ 'style-width': 'full', 'style-max-width': 'medium' },
+        return Card(design({ width: 'full', maxWidth: 'medium' }),
           CardHeader(CardTitle('Radial Chart - Shape'), CardDescription('January - June 2024')),
-          CardContent({ 'style-layout': 'row', 'style-justify': 'center' },
-            ChartContainer({ config: { visitors: { label: "Visitors" } }, 'style-position': 'relative', style: { height: '220px', width: '300px' } },
+          CardContent(design({ layout: 'row', justify: 'center' }),
+            ChartContainer(design({ position: 'relative' }), { config: { visitors: { label: "Visitors" } }, style: { height: '220px', width: '300px' } },
               ChartRadial({ data, max: 2000, width: 300, height: 250, startAngle: 270, endAngle: 450, innerRadius: '70%', outerRadius: '85%' },
                 ChartTooltip(),
                 RadialBar({ dataKey: 'visitors', nameKey: 'browser' })
               ),
-              div({ 'style-position': 'absolute', 'style-inset': 'fill', 'style-layout': 'stack', 'style-justify': 'end', 'style-align': 'center', 'style-pad-block': 'xxlarge', 'style-interactive': 'inert' },
-                div({ 'style-weight': 'bold', 'style-text': 'xxlarge', 'style-leading': 'tight' }, "1,260"),
-                div({ 'style-tone': 'muted', 'style-text': 'small' }, "Visitors")
+              div(design({ position: 'absolute', inset: 'fill', layout: 'stack', justify: 'end', align: 'center', padBlock: 'xxlarge', interactive: 'inert' }),
+                div(design({ weight: 'bold', text: 'xxlarge', leading: 'tight' }), "1,260"),
+                div(design({ tone: 'muted', text: 'small' }), "Visitors")
               )
             )
           ),
-          CardFooter({ 'style-layout': 'stack', 'style-align': 'center', 'style-gap': 'small', 'style-text': 'small' },
-            div({ 'style-weight': 'medium' }, "Trending up by 5.2% this month ↗"),
-            div({ 'style-tone': 'muted' }, "Showing total visitors for the last 6 months")
+          CardFooter(design({ layout: 'stack', align: 'center', gap: 'small', text: 'small' }),
+            div(design({ weight: 'medium' }), "Trending up by 5.2% this month ↗"),
+            div(design({ tone: 'muted' }), "Showing total visitors for the last 6 months")
           )
         );
       },
@@ -523,23 +523,23 @@ export const COMPONENTS = [
           { segment: "Tablet", visitors: 430, fill: 'var(--series-3)' }
         ];
 
-        return Card({ 'style-width': 'full', 'style-max-width': 'medium' },
+        return Card(design({ width: 'full', maxWidth: 'medium' }),
           CardHeader(CardTitle('Radial Chart - Stacked'), CardDescription('January - June 2024')),
-          CardContent({ 'style-layout': 'row', 'style-justify': 'center' },
-            ChartContainer({ config: { visitors: { label: "Visitors" } }, 'style-position': 'relative', style: { height: '220px', width: '300px' } },
+          CardContent(design({ layout: 'row', justify: 'center' }),
+            ChartContainer(design({ position: 'relative' }), { config: { visitors: { label: "Visitors" } }, style: { height: '220px', width: '300px' } },
               ChartRadial({ data, stacked: true, width: 300, height: 250, startAngle: 270, endAngle: 450, innerRadius: '65%', outerRadius: '85%' },
                 ChartTooltip(),
                 RadialBar({ dataKey: 'visitors', nameKey: 'segment' })
               ),
-              div({ 'style-position': 'absolute', 'style-inset': 'fill', 'style-layout': 'stack', 'style-justify': 'end', 'style-align': 'center', 'style-pad-block': 'xxlarge', 'style-interactive': 'inert' },
-                div({ 'style-weight': 'bold', 'style-text': 'xxlarge', 'style-leading': 'tight' }, "1,830"),
-                div({ 'style-tone': 'muted', 'style-text': 'small' }, "Visitors")
+              div(design({ position: 'absolute', inset: 'fill', layout: 'stack', justify: 'end', align: 'center', padBlock: 'xxlarge', interactive: 'inert' }),
+                div(design({ weight: 'bold', text: 'xxlarge', leading: 'tight' }), "1,830"),
+                div(design({ tone: 'muted', text: 'small' }), "Visitors")
               )
             )
           ),
-          CardFooter({ 'style-layout': 'stack', 'style-align': 'center', 'style-gap': 'small', 'style-text': 'small' },
-            div({ 'style-weight': 'medium' }, "Trending up by 5.2% this month ↗"),
-            div({ 'style-tone': 'muted' }, "Showing total visitors for the last 6 months")
+          CardFooter(design({ layout: 'stack', align: 'center', gap: 'small', text: 'small' }),
+            div(design({ weight: 'medium' }), "Trending up by 5.2% this month ↗"),
+            div(design({ tone: 'muted' }), "Showing total visitors for the last 6 months")
           )
         );
       }
@@ -567,12 +567,12 @@ export const COMPONENTS = [
           if (result) { swatch.style.backgroundColor = result; label.textContent = result; }
         };
 
-        return div({ 'data-demo-row': true, 'style-layout': 'row', 'style-gap': 'medium', 'style-pad-block': 'xlarge', 'style-pad-inline': 'medium' },
+        return div(design({ layout: 'row', gap: 'medium', padBlock: 'xlarge', padInline: 'medium' }), { 'data-demo-row': true },
           Button({ onclick: handlePick },
-            div({ class: 'color-swatch', 'style-size': 'xsmall', 'style-radius': 'round', 'style-border': 'thin', style: { backgroundColor: '#4F46E5' } }),
+            div(design({ size: 'xsmall', radius: 'round', border: 'thin' }), { class: 'color-swatch', style: { backgroundColor: '#4F46E5' } }),
             'Pick Color'
           ),
-          span({ class: 'color-text', 'style-font': 'mono', 'style-text': 'small', 'style-tone': 'muted' }, '#4F46E5'),
+          span(design({ font: 'mono', text: 'small', tone: 'muted' }), { class: 'color-text' }, '#4F46E5'),
           picker
         );
       },
@@ -589,14 +589,14 @@ export const COMPONENTS = [
           if (result) { swatch.style.backgroundColor = result; label.textContent = result; }
         };
 
-        return div({ 'data-demo-row': true, 'style-layout': 'row', 'style-gap': 'medium', 'style-pad-block': 'xlarge', 'style-pad-inline': 'medium' },
+        return div(design({ layout: 'row', gap: 'medium', padBlock: 'xlarge', padInline: 'medium' }), { 'data-demo-row': true },
           Button({ onclick: handlePick },
-            div({ 'style-size': 'xsmall', 'style-radius': 'round', style: { backgroundImage: checkerboard } },
-              div({ class: 'color-swatch', 'style-width': 'full', 'style-height': 'full', 'style-radius': 'round', style: { backgroundColor: 'rgba(239, 68, 68, 0.5)' } })
+            div(design({ size: 'xsmall', radius: 'round' }), { style: { backgroundImage: checkerboard } },
+              div(design({ width: 'full', height: 'full', radius: 'round' }), { class: 'color-swatch', style: { backgroundColor: 'rgba(239, 68, 68, 0.5)' } })
             ),
             'Pick with Alpha'
           ),
-          span({ class: 'color-text', 'style-font': 'mono', 'style-text': 'small', 'style-tone': 'muted' }, 'rgba(239, 68, 68, 0.5)'),
+          span(design({ font: 'mono', text: 'small', tone: 'muted' }), { class: 'color-text' }, 'rgba(239, 68, 68, 0.5)'),
           picker
         );
       },
@@ -614,9 +614,9 @@ export const COMPONENTS = [
           if (result) { swatch.style.backgroundColor = result; label.textContent = result; }
         };
 
-        return div({ 'data-demo-row': true, 'style-layout': 'row', 'style-gap': 'medium', 'style-pad-block': 'xlarge', 'style-pad-inline': 'medium' },
+        return div(design({ layout: 'row', gap: 'medium', padBlock: 'xlarge', padInline: 'medium' }), { 'data-demo-row': true },
           Button({ onclick: handlePick },
-            div({ class: 'color-swatch', 'style-size': 'xsmall', 'style-radius': 'round', 'style-border': 'thin', style: { backgroundColor: '#10B981' } }),
+            div(design({ size: 'xsmall', radius: 'round', border: 'thin' }), { class: 'color-swatch', style: { backgroundColor: '#10B981' } }),
             'Custom Backdrop Filter'
           ),
           span({ class: 'color-text', hidden: true }, '#10B981'),
@@ -637,12 +637,12 @@ export const COMPONENTS = [
     exports: [Input, InputGroup, InputLeftAddon, InputRightAddon, Label, Textarea],
     render: [
       function StandardInputs(state) {
-        return div({ 'style-layout': 'stack', 'style-gap': 'medium', 'style-width': 'full', 'style-max-width': 'medium' },
-          div({ 'style-layout': 'stack', 'style-gap': 'small' },
+        return div(design({ layout: 'stack', gap: 'medium', width: 'full', maxWidth: 'medium' }),
+          div(design({ layout: 'stack', gap: 'small' }),
             Label('Email'),
             Input({ id: 'demo-email-input', type: 'email', placeholder: 'Enter your email' })
           ),
-          div({ 'style-layout': 'stack', 'style-gap': 'small' },
+          div(design({ layout: 'stack', gap: 'small' }),
             Label('Password'),
             Input({ id: 'demo-password-input', type: 'password', placeholder: 'Enter password', errorMessage: 'Password must be at least 8 characters' })
           )
@@ -650,17 +650,17 @@ export const COMPONENTS = [
       },
 
       function InputGroups(state) {
-        return div({ 'style-layout': 'stack', 'style-gap': 'small', 'style-width': 'full', 'style-max-width': 'medium' },
+        return div(design({ layout: 'stack', gap: 'small', width: 'full', maxWidth: 'medium' }),
           Label('Search'),
           InputGroup({ id: 'demo-search-group' },
-            span({ 'style-layout': 'row', 'style-tone': 'muted', 'style-pad-inline': 'small', 'style-flex': 'none' }, '🔍'),
-            Input({ id: 'demo-search-input', variant: 'ghost', placeholder: 'Search...', 'style-pad-inline': 'xsmall' })
+            span(design({ layout: 'row', tone: 'muted', padInline: 'small', flex: 'none' }), '🔍'),
+            Input(design({ padInline: 'xsmall' }), { id: 'demo-search-input', variant: 'ghost', placeholder: 'Search...' })
           )
         );
       },
 
       function Textareas(state) {
-        return div({ 'style-layout': 'stack', 'style-gap': 'small', 'style-width': 'full', 'style-max-width': 'medium' },
+        return div(design({ layout: 'stack', gap: 'small', width: 'full', maxWidth: 'medium' }),
           Label('Message'),
           Textarea({ id: 'demo-message-textarea', placeholder: 'Enter your message', rows: 4 })
         );
@@ -715,7 +715,7 @@ export const COMPONENTS = [
           },
           Label(`Enable notifications: ${state.notifications ? 'ON' : 'OFF'}`)
         ),
-        state.lastChange && span({ 'style-text': 'small', 'style-tone': 'muted' }, `Last change event: ${state.lastChange}`)
+        state.lastChange && span(design({ text: 'small', tone: 'muted' }), `Last change event: ${state.lastChange}`)
       );
     }
   }),
@@ -730,7 +730,7 @@ export const COMPONENTS = [
     state: "Stateless",
     exports: [Text],
     render: function TextExample(state) {
-      return div({ 'style-layout': 'stack' },
+      return div(design({ layout: 'stack' }),
         Text({ as: 'h3', size: 'xlarge', weight: 'bold', leading: 'tight' }, 'Typography Primitive'),
         Text({ as: 'p', size: 'small', color: 'muted', wrap: 'pretty' }, 'This component handles all typography routing without writing custom CSS classes. It delegates rendering to the exact HTML tag requested.')
       );
@@ -748,7 +748,7 @@ export const COMPONENTS = [
     exports: [Tooltip],
     render: [
       function Placements(state) {
-        return div({ 'style-layout': 'row', 'style-justify': 'center', 'style-gap': 'xlarge', 'style-pad-block': 'xxlarge', 'style-pad-inline': 'medium' },
+        return div(design({ layout: 'row', justify: 'center', gap: 'xlarge', padBlock: 'xxlarge', padInline: 'medium' }),
           Tooltip({ id: 'demo-tt-top', content: 'Top tooltip', position: 'top' }, Button('Top')),
           Tooltip({ id: 'demo-tt-bottom', content: 'Bottom tooltip', position: 'bottom' }, Button('Bottom')),
           Tooltip({ id: 'demo-tt-left', content: 'Left tooltip', position: 'left' }, Button('Left')),
@@ -757,7 +757,7 @@ export const COMPONENTS = [
       },
 
       function CustomConfigurations(state) {
-        return div({ 'style-layout': 'row', 'style-gap': 'xlarge', 'style-pad-block': 'xlarge', 'style-pad-inline': 'medium' },
+        return div(design({ layout: 'row', gap: 'xlarge', padBlock: 'xlarge', padInline: 'medium' }),
           Tooltip({ id: 'demo-tt-instant', content: 'I appear instantly!', delay: 0, offset: 16 }, Button('Instant & Offset')),
           Tooltip({ id: 'demo-tt-thick', content: 'Lots of breathing room', pad: 'medium', position: 'bottom' }, Button('Custom Padding')),
           Tooltip({ id: 'demo-tt-error', content: 'This field is required', forceOpen: true, variant: 'danger', position: 'bottom' }, Button({ variant: 'outline' }, 'Always open (danger)'))
@@ -765,7 +765,7 @@ export const COMPONENTS = [
       },
 
       function EdgeCases(state) {
-        return div({ 'style-layout': 'row', 'style-gap': 'xlarge', 'style-pad-block': 'xlarge', 'style-pad-inline': 'medium' },
+        return div(design({ layout: 'row', gap: 'xlarge', padBlock: 'xlarge', padInline: 'medium' }),
           Tooltip({ id: 'demo-tt-rtl', content: 'عربى (RTL)', dir: 'rtl', position: 'left' }, Button('RTL Auto-Flip (Left to Right)')),
           Tooltip({ id: 'demo-tt-disabled', content: 'You will never see this', disabled: true }, Button({ disabled: true }, 'Disabled Tooltip'))
         );
@@ -787,14 +787,14 @@ export const COMPONENTS = [
       function DropdownItemAligned(state) {
         if (state.alignedValue === undefined) state.alignedValue = 'giant';
 
-        return div({ 'style-layout': 'stack', 'style-gap': 'medium', 'style-align': 'center', 'style-pad': 'xlarge', style: { minHeight: '280px' } },
+        return div(design({ layout: 'stack', gap: 'medium', align: 'center', pad: 'xlarge' }), { style: { minHeight: '280px' } },
           Label('Item-Aligned (Shadcn-style)'),
           Dropdown(
             {
               name: 'framework_aligned',
               value: state.alignedValue,
               onValueChange: (value) => { state.alignedValue = value; },
-              'style-width': 'small'
+              ...design({ width: 'small' })
             },
             Dropdown.Label('Frameworks'),
             Dropdown.Item({ value: 'giant' }, 'Giant'),
@@ -812,13 +812,13 @@ export const COMPONENTS = [
 
       // ghost and lg variants; invalid gives the danger tone
       function DropdownVariants(state) {
-        return div({ 'style-layout': 'stack', 'style-gap': 'medium', 'style-align': 'center', 'style-pad': 'xlarge', style: { minHeight: '280px' } },
+        return div(design({ layout: 'stack', gap: 'medium', align: 'center', pad: 'xlarge' }), { style: { minHeight: '280px' } },
           Label('Ghost, large and invalid'),
-          Dropdown({ name: 'fruit_ghost', variant: 'ghost', size: 'lg', value: 'apple', 'style-width': 'small' },
+          Dropdown(design({ width: 'small' }), { name: 'fruit_ghost', variant: 'ghost', size: 'lg', value: 'apple' },
             Dropdown.Item({ value: 'apple' }, 'Apple'),
             Dropdown.Item({ value: 'banana' }, 'Banana')
           ),
-          Dropdown({ name: 'fruit_invalid', invalid: true, 'style-width': 'small' },
+          Dropdown(design({ width: 'small' }), { name: 'fruit_invalid', invalid: true },
             Dropdown.Item({ value: 'apple' }, 'Apple'),
             Dropdown.Item({ value: 'banana' }, 'Banana')
           )
@@ -828,7 +828,7 @@ export const COMPONENTS = [
       function DropdownMultiSelect(state) {
         if (state.multiValue === undefined) state.multiValue = ['giant', 'svelte'];
 
-        return div({ 'style-layout': 'stack', 'style-gap': 'medium', 'style-align': 'center', 'style-pad': 'xlarge', style: { minHeight: '280px' } },
+        return div(design({ layout: 'stack', gap: 'medium', align: 'center', pad: 'xlarge' }), { style: { minHeight: '280px' } },
           Label(`Multi-Select: ${state.multiValue.join(', ') || 'None'}`),
           Dropdown(
             {
@@ -836,7 +836,7 @@ export const COMPONENTS = [
               multiple: true,
               value: state.multiValue,
               onValueChange: (value) => { state.multiValue = value; },
-              'style-width': 'small'
+              ...design({ width: 'small' })
             },
             Dropdown.Label('Frameworks'),
             Dropdown.Item({ value: 'giant' }, 'Giant'),
@@ -860,12 +860,12 @@ export const COMPONENTS = [
       if (state.showRuler === undefined) state.showRuler = true;
       if (state.activeProfile === undefined) state.activeProfile = 'work';
 
-      return div({ 'style-layout': 'row', 'style-justify': 'center', 'style-align': 'start', 'style-pad': 'xlarge', style: { minHeight: '450px' } },
+      return div(design({ layout: 'row', justify: 'center', align: 'start', pad: 'xlarge' }), { style: { minHeight: '450px' } },
         Menu({ defaultOpen: true },
-          Menu.Trigger({
-            'style-layout': 'inline', 'style-radius': 'small', 'style-border': 'thin', 'style-tone': 'neutral',
-            'style-emphasis': 'outline', 'style-pad-block': 'small', 'style-pad-inline': 'medium'
-          }, 'Edit'),
+          Menu.Trigger(design({
+            layout: 'inline', radius: 'small', border: 'thin', tone: 'neutral',
+            emphasis: 'outline', padBlock: 'small', padInline: 'medium'
+          }), 'Edit'),
 
           Menu.Content(
             Menu.Item({ id: 'menu-undo' }, 'Undo', Menu.Shortcut('⌘Z')),
@@ -908,7 +908,7 @@ export const COMPONENTS = [
     state: "Stateless (Pure UI)",
     exports: [Badge],
     render: function BadgeExample(state) {
-      return div({ 'style-layout': 'cluster', 'style-gap': 'medium' },
+      return div(design({ layout: 'cluster', gap: 'medium' }),
         Badge('Default'),
         Badge({ variant: 'secondary' }, 'Secondary'),
         Badge({ variant: 'outline' }, 'Outline'),
@@ -928,9 +928,9 @@ export const COMPONENTS = [
     exports: [Spinner],
     render: [
       function SpinnerSizes(state) {
-        return div({ 'style-layout': 'stack', 'style-gap': 'medium' },
+        return div(design({ layout: 'stack', gap: 'medium' }),
           Label('Standard Sizes'),
-          div({ 'style-layout': 'row', 'style-gap': 'xlarge' },
+          div(design({ layout: 'row', gap: 'xlarge' }),
             Spinner({ size: 'sm' }),
             Spinner({ size: 'md' }),
             Spinner({ size: 'lg' }),
@@ -943,7 +943,7 @@ export const COMPONENTS = [
       function SpinnerDeclarative(state) {
         if (state.isLoading === undefined) state.isLoading = false;
 
-        return div({ 'style-layout': 'stack', 'style-gap': 'medium', 'style-align': 'start' },
+        return div(design({ layout: 'stack', gap: 'medium', align: 'start' }),
           Label('Declarative State Control'),
           Button({
             variant: 'outline',
@@ -961,9 +961,9 @@ export const COMPONENTS = [
 
       // Imperative: call .timeout(ms) on the spinner element.
       function SpinnerImperative(state) {
-        return div({ 'style-layout': 'stack', 'style-gap': 'medium' },
+        return div(design({ layout: 'stack', gap: 'medium' }),
           Label('Imperative API (.timeout)'),
-          div({ 'style-layout': 'row', 'style-gap': 'medium' },
+          div(design({ layout: 'row', gap: 'medium' }),
             Button({
               variant: 'secondary',
               onclick: () => document.getElementById('demo-api-spinner')?.timeout?.(2000)
@@ -990,8 +990,8 @@ export const COMPONENTS = [
     render: function RadioExample(state) {
       if (state.radioValue === undefined) state.radioValue = 'comfortable';
 
-      return div({ 'style-layout': 'stack', 'style-gap': 'medium', 'style-width': 'medium' },
-        div({ 'style-text': 'small', 'style-weight': 'medium', 'style-tone': 'muted' }, `Selected Density: ${state.radioValue}`),
+      return div(design({ layout: 'stack', gap: 'medium', width: 'medium' }),
+        div(design({ text: 'small', weight: 'medium', tone: 'muted' }), `Selected Density: ${state.radioValue}`),
         Radio({ value: state.radioValue, onValueChange: (val) => { state.radioValue = val; } },
           RadioItem({ value: 'default' }, 'Default'),
           RadioItem({ value: 'comfortable' }, 'Comfortable'),
@@ -1019,15 +1019,15 @@ export const COMPONENTS = [
         ['settings', 'Settings', 'Manage your account preferences, billing information, and API keys. Enable two-factor authentication.', 'Warning: Changing your primary region will restart your instances.']
       ];
 
-      return Tabs({ defaultValue: 'overview', 'style-max-width': 'large' },
+      return Tabs(design({ maxWidth: 'large' }), { defaultValue: 'overview' },
         TabsList(...panels.map(([value, title]) => TabsTrigger({ value }, title))),
         ...panels.map(([value, title, body, note]) =>
           TabsContent({ value },
             Card(
               CardHeader(CardTitle(title)),
-              CardContent({ 'style-layout': 'stack', 'style-gap': 'medium', 'style-text': 'small', 'style-tone': 'muted' },
-                p({ 'style-margin': 'none' }, body),
-                p({ 'style-margin': 'none' }, note)
+              CardContent(design({ layout: 'stack', gap: 'medium', text: 'small', tone: 'muted' }),
+                p(design({ margin: 'none' }), body),
+                p(design({ margin: 'none' }), note)
               )
             )
           )
@@ -1061,10 +1061,12 @@ export const COMPONENTS = [
 
       return div(
         {
-          'style-layout': 'row', 'style-justify': 'center', 'style-width': 'full', 'style-position': 'relative',
-          'style-overflow': 'hidden', 'style-radius': 'medium', 'style-border': 'dashed', style: { minHeight: '400px' }
+          ...design({
+            layout: 'row', justify: 'center', width: 'full', position: 'relative',
+            overflow: 'hidden', radius: 'medium', border: 'dashed'
+          }), style: { minHeight: '400px' }
         },
-        div({ 'style-layout': 'cluster', 'style-justify': 'center', 'style-gap': 'medium', 'style-max-width': 'large' },
+        div(design({ layout: 'cluster', justify: 'center', gap: 'medium', maxWidth: 'large' }),
           Button({ variant: 'outline', onclick: () => triggerToast('top-left', 'default', 'Event has been created') }, 'Top Left'),
           Button({ variant: 'outline', onclick: () => triggerToast('top-center', 'promise', 'Successfully processed!') }, 'Top Center'),
           Button({ variant: 'outline', onclick: () => triggerToast('top-right', 'success', 'Settings saved') }, 'Top Right'),
@@ -1073,7 +1075,7 @@ export const COMPONENTS = [
           Button({ variant: 'outline', onclick: () => triggerToast('bottom-right', 'success', 'Action completed') }, 'Bottom Right')
         ),
         // fixed: false keeps the toasts inside this frame instead of the viewport
-        Toaster({ id: 'demo-toaster', fixed: false, 'style-layer': 'overlay' })
+        Toaster(design({ layer: 'overlay' }), { id: 'demo-toaster', fixed: false })
       );
     }
   }),
@@ -1092,7 +1094,7 @@ export const COMPONENTS = [
       function SliderBasic(state) {
         if (state.basicValue === undefined) state.basicValue = [50];
 
-        return div({ 'style-layout': 'stack', 'style-gap': 'medium', 'style-width': 'full', 'style-max-width': 'medium', 'style-interactive': 'static' },
+        return div(design({ layout: 'stack', gap: 'medium', width: 'full', maxWidth: 'medium', interactive: 'static' }),
           Label(`Volume: ${state.basicValue[0]}`),
           Slider({ value: state.basicValue, min: 0, max: 100, onValueChange: (val) => { state.basicValue = val; } })
         );
@@ -1101,10 +1103,10 @@ export const COMPONENTS = [
       function SliderRange(state) {
         if (state.rangeValue === undefined) state.rangeValue = [25, 75];
 
-        return div({ 'style-layout': 'stack', 'style-gap': 'medium', 'style-width': 'full', 'style-max-width': 'medium', 'style-interactive': 'static' },
-          div({ 'style-layout': 'row', 'style-justify': 'between' },
+        return div(design({ layout: 'stack', gap: 'medium', width: 'full', maxWidth: 'medium', interactive: 'static' }),
+          div(design({ layout: 'row', justify: 'between' }),
             Label('Price Range'),
-            span({ 'style-weight': 'medium' }, `$${state.rangeValue[0]} - $${state.rangeValue[1]}`)
+            span(design({ weight: 'medium' }), `$${state.rangeValue[0]} - $${state.rangeValue[1]}`)
           ),
           Slider({ value: state.rangeValue, min: 0, max: 100, onValueChange: (val) => { state.rangeValue = val; } })
         );
@@ -1113,7 +1115,7 @@ export const COMPONENTS = [
       function SliderStepped(state) {
         if (state.stepValue === undefined) state.stepValue = [30];
 
-        return div({ 'style-layout': 'stack', 'style-gap': 'medium', 'style-width': 'full', 'style-max-width': 'medium', 'style-interactive': 'static' },
+        return div(design({ layout: 'stack', gap: 'medium', width: 'full', maxWidth: 'medium', interactive: 'static' }),
           Label(`Discrete Step (10s): ${state.stepValue[0]}`),
           Slider({ value: state.stepValue, min: 0, max: 100, step: 10, onValueChange: (val) => { state.stepValue = val; } })
         );
@@ -1123,7 +1125,7 @@ export const COMPONENTS = [
       function SliderVertical(state) {
         if (state.vertValue === undefined) state.vertValue = [60];
 
-        return div({ 'style-layout': 'stack', 'style-gap': 'medium', 'style-interactive': 'static' },
+        return div(design({ layout: 'stack', gap: 'medium', interactive: 'static' }),
           Label(`Vertical Slider: ${state.vertValue[0]}`),
           div({ style: { height: '150px' } },
             Slider({ value: state.vertValue, min: 0, max: 100, orientation: 'vertical', onValueChange: (val) => { state.vertValue = val; } })
@@ -1132,7 +1134,7 @@ export const COMPONENTS = [
       },
 
       function SliderDisabled(state) {
-        return div({ 'style-layout': 'stack', 'style-gap': 'medium', 'style-width': 'full', 'style-max-width': 'medium', 'style-interactive': 'static' },
+        return div(design({ layout: 'stack', gap: 'medium', width: 'full', maxWidth: 'medium', interactive: 'static' }),
           Label('Disabled State'),
           Slider({ value: [50], min: 0, max: 100, disabled: true })
         );
@@ -1153,8 +1155,8 @@ export const COMPONENTS = [
       function ProgressInteractive(state) {
         if (state.progressValue === undefined) state.progressValue = 33;
 
-        return div({ 'style-layout': 'stack', 'style-gap': 'medium', 'style-width': 'full', 'style-max-width': 'medium' },
-          div({ 'style-layout': 'row', 'style-justify': 'between', 'style-gap': 'medium' },
+        return div(design({ layout: 'stack', gap: 'medium', width: 'full', maxWidth: 'medium' }),
+          div(design({ layout: 'row', justify: 'between', gap: 'medium' }),
             Label(`Downloading data (${state.progressValue}%)`),
             Button({
               variant: 'outline',
@@ -1168,7 +1170,7 @@ export const COMPONENTS = [
 
       // value: null renders the indeterminate animation.
       function ProgressIndeterminate(state) {
-        return div({ 'style-layout': 'stack', 'style-gap': 'medium', 'style-width': 'full', 'style-max-width': 'medium' },
+        return div(design({ layout: 'stack', gap: 'medium', width: 'full', maxWidth: 'medium' }),
           Label('Connecting to server (Indeterminate)'),
           Progress({ value: null })
         );
@@ -1176,9 +1178,9 @@ export const COMPONENTS = [
 
       // The indicator follows style-tone.
       function ProgressComplete(state) {
-        return div({ 'style-layout': 'stack', 'style-gap': 'medium', 'style-width': 'full', 'style-max-width': 'medium' },
+        return div(design({ layout: 'stack', gap: 'medium', width: 'full', maxWidth: 'medium' }),
           Label('Installation Complete'),
-          Progress({ value: 100, 'style-tone': 'success' })
+          Progress(design({ tone: 'success' }), { value: 100 })
         );
       }
     ]
@@ -1215,8 +1217,8 @@ export const COMPONENTS = [
         }
 
         if (state.isLoading) {
-          return div({ 'style-layout': 'center', 'style-width': 'full', style: { height: '400px' } },
-            span({ 'style-tone': 'muted' }, 'Fetching top stories from Hacker News...')
+          return div(design({ layout: 'center', width: 'full' }), { style: { height: '400px' } },
+            span(design({ tone: 'muted' }), 'Fetching top stories from Hacker News...')
           );
         }
 
@@ -1252,7 +1254,7 @@ export const COMPONENTS = [
         };
 
         const renderCell = (key, row) => key === 'title'
-          ? a({ href: row.url || `https://news.ycombinator.com/item?id=${row.id}`, target: '_blank', 'style-weight': 'medium', 'style-decoration': 'none' }, row.title)
+          ? a(design({ weight: 'medium', decoration: 'none' }), { href: row.url || `https://news.ycombinator.com/item?id=${row.id}`, target: '_blank' }, row.title)
           : row[key] || '0';
 
         return VTable({ style: { height: `${viewportHeight}px` }, onscroll: (e) => { state.scrollTop = e.target.scrollTop; } },
@@ -1271,15 +1273,15 @@ export const COMPONENTS = [
             ))
           ),
           VTable.Body(
-            paddingTop > 0 && tr({ style: { height: `${paddingTop}px` } }, td({ colSpan: state.columns.length, 'style-pad': 'none', 'style-border': 'none' })),
+            paddingTop > 0 && tr({ style: { height: `${paddingTop}px` } }, td(design({ pad: 'none', border: 'none' }), { colSpan: state.columns.length })),
             ...sortedData.slice(startIndex, endIndex).map((row, index) =>
-              VTable.Row({ key: row.id, 'style-surface': (startIndex + index) % 2 ? 'muted' : undefined },
+              VTable.Row({ key: row.id, ...design({ surface: (startIndex + index) % 2 ? 'muted' : undefined }) },
                 ...state.columns.map(col =>
-                  VTable.Cell({ 'style-wrap': 'truncate', 'style-max-width': col.key === 'title' ? 'small' : undefined }, renderCell(col.key, row))
+                  VTable.Cell(design({ wrap: 'truncate', maxWidth: col.key === 'title' ? 'small' : undefined }), renderCell(col.key, row))
                 )
               )
             ),
-            paddingBottom > 0 && tr({ style: { height: `${paddingBottom}px` } }, td({ colSpan: state.columns.length, 'style-pad': 'none', 'style-border': 'none' }))
+            paddingBottom > 0 && tr({ style: { height: `${paddingBottom}px` } }, td(design({ pad: 'none', border: 'none' }), { colSpan: state.columns.length }))
           )
         );
       },
@@ -1350,13 +1352,13 @@ export const COMPONENTS = [
             ))
           ),
           VTable.Body(
-            paddingTop > 0 && tr({ style: { height: `${paddingTop}px` } }, td({ colSpan: state.columns.length, 'style-pad': 'none', 'style-border': 'none' })),
+            paddingTop > 0 && tr({ style: { height: `${paddingTop}px` } }, td(design({ pad: 'none', border: 'none' }), { colSpan: state.columns.length })),
             ...sortedData.slice(startIndex, endIndex).map((row, index) =>
-              VTable.Row({ key: row.invoice, 'style-surface': (startIndex + index) % 2 ? 'muted' : undefined },
+              VTable.Row({ key: row.invoice, ...design({ surface: (startIndex + index) % 2 ? 'muted' : undefined }) },
                 ...state.columns.map(col => VTable.Cell(row[col.key]))
               )
             ),
-            paddingBottom > 0 && tr({ style: { height: `${paddingBottom}px` } }, td({ colSpan: state.columns.length, 'style-pad': 'none', 'style-border': 'none' }))
+            paddingBottom > 0 && tr({ style: { height: `${paddingBottom}px` } }, td(design({ pad: 'none', border: 'none' }), { colSpan: state.columns.length }))
           )
         );
       }
@@ -1373,7 +1375,7 @@ export const COMPONENTS = [
     state: "Image Load Lifecycle",
     exports: [Avatar, AvatarImage, AvatarFallback],
     render: function AvatarExample(state) {
-      return div({ 'style-layout': 'inline', 'style-gap': 'small' },
+      return div(design({ layout: 'inline', gap: 'small' }),
         Avatar(AvatarFallback('JD')),
         Avatar(AvatarFallback('AB')),
         Avatar(AvatarFallback('CD')),
@@ -1442,7 +1444,7 @@ export const COMPONENTS = [
     state: "Stateless (Pure UI)",
     exports: [Separator],
     render: function SeparatorExample(state) {
-      return div({ 'style-layout': 'stack', 'style-gap': 'medium', 'style-max-width': 'small', 'style-text': 'small', 'style-tone': 'muted' },
+      return div(design({ layout: 'stack', gap: 'medium', maxWidth: 'small', text: 'small', tone: 'muted' }),
         div('Content above'),
         Separator(),
         div('Content below')
@@ -1471,7 +1473,7 @@ export const COMPONENTS = [
         ...extra
       }, Tree.Label(name));
 
-      return Tree({ 'style-max-width': 'small' },
+      return Tree(design({ maxWidth: 'small' }),
         item('src', 0, { hasChildren: true, expanded: !!state.treeOpen.src, onToggle: toggle('src') }),
         Tree.Branch({ expanded: !!state.treeOpen.src },
           item('components', 1, { hasChildren: true, expanded: !!state.treeOpen.components, onToggle: toggle('components') }),
@@ -1499,12 +1501,12 @@ export const COMPONENTS = [
     render: function SplitLayoutExample(state) {
       if (state.splitCollapsed === undefined) state.splitCollapsed = false;
 
-      return div({ 'style-layout': 'stack', 'style-gap': 'medium', 'style-width': 'full' },
+      return div(design({ layout: 'stack', gap: 'medium', width: 'full' }),
         Button({ variant: 'outline', onclick: () => { state.splitCollapsed = !state.splitCollapsed; } }, state.splitCollapsed ? 'Show sidebar' : 'Hide sidebar'),
-        div({ 'style-position': 'relative', 'style-width': 'full', 'style-ratio': 'video', 'style-border': 'thin', 'style-radius': 'medium', 'style-overflow': 'hidden' },
+        div(design({ position: 'relative', width: 'full', ratio: 'video', border: 'thin', radius: 'medium', overflow: 'hidden' }),
           SplitLayout({ id: 'demo-split', initialSplit: 200, min: 120, max: 400, collapseSide: 'left', isCollapsed: { value: state.splitCollapsed } },
-            div({ 'style-pad': 'medium', 'style-surface': 'muted', 'style-height': 'full', 'style-divider': 'end' }, 'Sidebar'),
-            div({ 'style-pad': 'medium' }, 'Drag the handle to resize.')
+            div(design({ pad: 'medium', surface: 'muted', height: 'full', divider: 'end' }), 'Sidebar'),
+            div(design({ pad: 'medium' }), 'Drag the handle to resize.')
           )
         )
       );
@@ -1523,7 +1525,7 @@ export const COMPONENTS = [
     render: function CreditCardInputExample(state) {
       if (state.cardNumber === undefined) state.cardNumber = '';
 
-      return div({ 'style-layout': 'stack', 'style-gap': 'small', 'style-width': 'full', 'style-max-width': 'medium' },
+      return div(design({ layout: 'stack', gap: 'small', width: 'full', maxWidth: 'medium' }),
         Label('Card number'),
         CreditCardInput({
           id: 'demo-card-input',
@@ -1531,7 +1533,7 @@ export const COMPONENTS = [
           value: state.cardNumber,
           oninput: (e, value) => { state.cardNumber = value; }
         }),
-        span({ 'style-text': 'small', 'style-tone': 'muted' }, 'Try a number starting with 4 or 5.')
+        span(design({ text: 'small', tone: 'muted' }), 'Try a number starting with 4 or 5.')
       );
     }
   })

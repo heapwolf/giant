@@ -1,4 +1,4 @@
-import { component, createRoot, html } from '../../giant.js';
+import { component, createRoot, html, design } from '../../giant.js';
 import { Input, InputGroup, InputLeftAddon, InputRightAddon } from './input.js';
 
 const { div, section, h2, span } = html;
@@ -9,7 +9,7 @@ let lastInput = null;
 
 // --- TEST UI SETUP ---
 const InputTestApp = component.InputTestApp(() => {
-  return div({ class: 'input-test-wrapper', 'style-layout': 'stack', 'style-gap': 'large' },
+  return div(design({ layout: 'stack', gap: 'large' }), { class: 'input-test-wrapper' },
 
     // 1. Basic / Default
     section({ class: 'test-section' },

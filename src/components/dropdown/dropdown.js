@@ -1,4 +1,4 @@
-import { component, html, signal } from '../../../giant.js';
+import { component, html, signal, design } from '../../../giant.js';
 
 const { div, button, span, input, svg, path } = html;
 
@@ -18,66 +18,74 @@ const getNodeText = (node) => {
 // TODO(style): no start-only padding; items and labels leave room for the selection indicator
 const INDENT = { paddingInlineStart: 'var(--space-xlarge)' };
 
-const TRIGGER = {
-  'style-layout': 'row',
-  'style-justify': 'between',
-  'style-gap': 'small',
-  'style-width': 'full',
-  'style-pad-inline': 'medium',
-  'style-radius': 'small',
-  'style-leading': 'tight'
-};
+const TRIGGER = design({
+  layout: 'row',
+  justify: 'between',
+  gap: 'small',
+  width: 'full',
+  padInline: 'medium',
+  radius: 'small',
+  leading: 'tight'
+});
 
 const SIZES = { sm: 'xsmall', md: 'small', lg: 'medium' };
 
 const VARIANTS = {
-  default: { 'style-emphasis': 'field', 'style-border': 'thin', 'style-surface': 'raised' },
-  ghost: { 'style-emphasis': 'ghost' }
+  default: design({ emphasis: 'field', border: 'thin', surface: 'raised' }),
+  ghost: design({ emphasis: 'ghost' })
 };
 
 const CONTENT = {
-  'style-position': 'absolute',
-  'style-layer': 'overlay',
-  'style-layout': 'stack',
-  'style-width': 'full',
-  'style-max-height': 'medium',
-  'style-overflow': 'auto',
-  'style-pad': 'xsmall',
-  'style-surface': 'overlay',
-  'style-border': 'thin',
-  'style-radius': 'medium',
-  'style-motion': 'slide-in',
+  ...design({
+    position: 'absolute',
+    layer: 'overlay',
+    layout: 'stack',
+    width: 'full',
+    maxHeight: 'medium',
+    overflow: 'auto',
+    pad: 'xsmall',
+    surface: 'overlay',
+    border: 'thin',
+    radius: 'medium',
+    motion: 'slide-in'
+  }),
   // TODO(style): no anchor placement (below the trigger)
   style: { top: 'calc(100% + var(--space-xsmall))' }
 };
 
 const ITEM = {
-  'style-position': 'relative',
-  'style-layout': 'row',
-  'style-pad-block': 'xsmall',
-  'style-pad-inline': 'small',
-  'style-radius': 'small',
-  'style-text': 'small',
-  'style-tone': 'neutral',
-  'style-emphasis': 'ghost',
+  ...design({
+    position: 'relative',
+    layout: 'row',
+    padBlock: 'xsmall',
+    padInline: 'small',
+    radius: 'small',
+    text: 'small',
+    tone: 'neutral',
+    emphasis: 'ghost'
+  }),
   style: INDENT
 };
 
 const INDICATOR = {
   'data-select-indicator': 'true',
-  'style-position': 'absolute',
-  'style-visibility': 'invisible',
-  'style-motion': 'all',
+  ...design({
+    position: 'absolute',
+    visibility: 'invisible',
+    motion: 'all'
+  }),
   // TODO(style): no inline-start inset
   style: { insetInlineStart: 'var(--space-small)' }
 };
 
 const LABEL = {
-  'style-pad-block': 'xsmall',
-  'style-pad-inline': 'medium',
-  'style-text': 'small',
-  'style-weight': 'semibold',
-  'style-tone': 'muted',
+  ...design({
+    padBlock: 'xsmall',
+    padInline: 'medium',
+    text: 'small',
+    weight: 'semibold',
+    tone: 'muted'
+  }),
   style: INDENT
 };
 
@@ -180,15 +188,19 @@ export const Dropdown = component.Dropdown(function (props, ...children) {
     open, close, toggle, getValue, setValue,
 
     div(
-      { 'style-position': 'relative', 'style-layout': 'inline-block', 'style-width': 'full', 'style-interactive': 'static' },
+      design({ position: 'relative', layout: 'inline-block', width: 'full', interactive: 'static' }),
       rest,
       { id: rootId, onclick: handleRootClick },
       button(
         TRIGGER,
         VARIANTS[variant] || VARIANTS.default,
         {
-          'style-pad-block': SIZES[size] || SIZES.md,
-          'style-tone': invalid && variant !== 'ghost' ? 'danger' : undefined,
+          ...design({
+            padBlock: SIZES[size] || SIZES.md,
+            tone: invalid && variant !== 'ghost' ? 'danger' : undefined,
+            // disabled cursor/opacity come from style-emphasis + :disabled
+            interactive: disabled ? undefined : 'clickable'
+          }),
           'aria-invalid': invalid ? 'true' : undefined,
           id: `${rootId}-trigger`,
           type: 'button',
@@ -196,12 +208,10 @@ export const Dropdown = component.Dropdown(function (props, ...children) {
           'aria-expanded': String(isOpen.value),
           'aria-haspopup': 'listbox',
           disabled,
-          // disabled cursor/opacity come from style-emphasis + :disabled
-          'style-interactive': disabled ? undefined : 'clickable',
           onclick: toggle
         },
-        span({ 'style-tone': label ? undefined : 'muted', 'style-text-align': 'start', 'style-wrap': 'truncate' }, label || placeholder),
-        icon('m6 9 6 6 6-6', { 'aria-hidden': 'true', 'style-tone': 'muted', 'style-motion': 'all', style: { rotate: isOpen.value ? '180deg' : '0deg' } })
+        span(design({ tone: label ? undefined : 'muted', textAlign: 'start', wrap: 'truncate' }), label || placeholder),
+        icon('m6 9 6 6 6-6', { 'aria-hidden': 'true', ...design({ tone: 'muted', motion: 'all' }), style: { rotate: isOpen.value ? '180deg' : '0deg' } })
       ),
       isOpen.value
         ? div(CONTENT, {
@@ -231,4 +241,4 @@ Dropdown.ItemText = (...args) => span(...args);
 Dropdown.ItemIndicator = (...args) => span(INDICATOR, ...args);
 Dropdown.Label = (...args) => div(LABEL, ...args);
 Dropdown.Group = (...args) => div(...args, { role: 'group' });
-Dropdown.Separator = (...args) => div({ 'style-pad-block': 'xsmall' }, ...args, { role: 'separator' }, div({ 'style-divider': 'top' }));
+Dropdown.Separator = (...args) => div(design({ padBlock: 'xsmall' }), ...args, { role: 'separator' }, div(design({ divider: 'top' })));

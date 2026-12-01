@@ -1,28 +1,28 @@
-import { component, html } from '../../giant.js';
+import { component, html, design } from '../../giant.js';
 import { CodeView } from './code/code.js';
 
 const { div, p, span, em, code, nav, table, thead, tr, th, tbody, td, h2, h3, ul, li } = html;
 
 // Sections are stacks; the helpers reset margins and let the gap set the rhythm.
-const DocSection = (...children) => div({ 'style-layout': 'stack', 'style-gap': 'medium' }, ...children);
-const DocH2 = (text) => h2({ 'style-margin': 'none', 'style-pad-block': 'small' }, text);
-const DocH3 = (text) => h3({ 'style-margin': 'none', 'style-pad-block': 'xsmall' }, text);
-const DocP = (...children) => p({ 'style-margin': 'none', 'style-leading': 'normal', 'style-tone': 'muted' }, ...children);
-const DocUl = (...children) => ul({ 'style-layout': 'stack', 'style-gap': 'small', 'style-margin': 'none', 'style-pad-inline': 'large', 'style-tone': 'muted' }, ...children);
-const DocStrong = (text) => span({ 'style-weight': 'bold', 'style-tone': 'neutral' }, text);
-const DocInlineCode = (text) => code({ 'style-surface': 'muted', 'style-pad-inline': 'xsmall', 'style-radius': 'small', 'style-font': 'mono', 'style-text': 'small', 'style-tone': 'accent' }, text);
-const DocNote = (...children) => div({ 'style-tone': 'accent', 'style-emphasis': 'soft', 'style-radius': 'medium', 'style-pad': 'medium' }, p({ 'style-margin': 'none' }, ...children));
+const DocSection = (...children) => div(design({ layout: 'stack', gap: 'medium' }), ...children);
+const DocH2 = (text) => h2(design({ margin: 'none', padBlock: 'small' }), text);
+const DocH3 = (text) => h3(design({ margin: 'none', padBlock: 'xsmall' }), text);
+const DocP = (...children) => p(design({ margin: 'none', leading: 'normal', tone: 'muted' }), ...children);
+const DocUl = (...children) => ul(design({ layout: 'stack', gap: 'small', margin: 'none', padInline: 'large', tone: 'muted' }), ...children);
+const DocStrong = (text) => span(design({ weight: 'bold', tone: 'neutral' }), text);
+const DocInlineCode = (text) => code(design({ surface: 'muted', padInline: 'xsmall', radius: 'small', font: 'mono', text: 'small', tone: 'accent' }), text);
+const DocNote = (...children) => div(design({ tone: 'accent', emphasis: 'soft', radius: 'medium', pad: 'medium' }), p(design({ margin: 'none' }), ...children));
 const DocCodeBlock = (codeString) => CodeView({ tabs: [{ label: 'Snippet', code: codeString }] });
 
 // rows: arrays of cells (first cell is the row label), or a string for a group heading
-const DocTable = (headers, rows) => table({ 'style-width': 'full', 'style-text': 'small' },
-  thead(tr({ 'style-text-align': 'start', 'style-divider': 'bottom' }, ...headers.map((h) => th({ 'style-pad': 'small' }, h)))),
-  tbody({ 'style-tone': 'muted' }, ...rows.map((row) => typeof row === 'string'
-    ? tr({ 'style-surface': 'muted', 'style-divider': 'bottom' },
-        td({ colspan: headers.length, 'style-pad': 'small', 'style-weight': 'bold', 'style-tone': 'neutral', 'style-text': 'xsmall', 'style-case': 'upper', 'style-tracking': 'wide' }, row))
-    : tr({ 'style-divider': 'bottom' }, ...row.map((cell, i) => i
-        ? td({ 'style-pad': 'small' }, cell)
-        : td({ 'style-pad': 'small', 'style-weight': 'bold', 'style-tone': 'neutral' }, cell)))
+const DocTable = (headers, rows) => table(design({ width: 'full', text: 'small' }),
+  thead(tr(design({ textAlign: 'start', divider: 'bottom' }), ...headers.map((h) => th(design({ pad: 'small' }), h)))),
+  tbody(design({ tone: 'muted' }), ...rows.map((row) => typeof row === 'string'
+    ? tr(design({ surface: 'muted', divider: 'bottom' }),
+        td(design({ pad: 'small', weight: 'bold', tone: 'neutral', text: 'xsmall', case: 'upper', tracking: 'wide' }), { colspan: headers.length }, row))
+    : tr(design({ divider: 'bottom' }), ...row.map((cell, i) => i
+        ? td(design({ pad: 'small' }), cell)
+        : td(design({ pad: 'small', weight: 'bold', tone: 'neutral' }), cell)))
   ))
 );
 
@@ -120,13 +120,16 @@ createRoot(App); // Automatically binds to existing elements in the tree`),
   ),
   DocNote('GIANT\'s hydration strategy assumes server and client output are structurally equivalent. It intentionally does not provide React-style mismatch recovery, streaming hydration, partial hydration, or replayed event queues.'),
 
-  DocH3('5. Style Attributes'),
-  DocP('Styling is expressed as plain ', DocInlineCode('style-*'), ' attributes. Each attribute is one design decision (layout, gap, tone, emphasis, ...) and owns a fixed set of CSS properties, so an element can only ever have one value per decision. The allowed values are generated from giant.css, exported as ', DocInlineCode('styles'), ', and typed in giant.d.ts; unknown values log a warning during development.'),
-  DocCodeBlock(`import { html } from 'giant';
+  DocH3('5. Design'),
+  DocP('Styling is expressed with ', DocInlineCode('design({ ... })'), ', which applies a composable design system to an element or component. Each key is one design decision (layout, gap, tone, emphasis, ...) and owns a fixed set of CSS properties, so an element can only ever have one value per decision. The allowed values are generated from giant.css, exported as ', DocInlineCode('styles'), ', and typed in giant.d.ts; unknown values log a warning during development.'),
+  DocP('Every plain object passed to an element or component is merged into its props, later ones winning per key, so designs compose by passing them in order or by spreading them.'),
+  DocCodeBlock(`import { html, design } from 'giant';
 const { div, p } = html;
 
-div({ 'style-layout': 'row', 'style-gap': 'small', 'style-pad': 'medium' },
-  p({ 'style-weight': 'bold', 'style-tone': 'muted' }, 'Semantic, typed styling!')
+const PANEL = design({ layout: 'row', gap: 'small', pad: 'medium' });
+
+div(PANEL, design({ justify: 'between' }), { id: 'panel' },
+  p(design({ weight: 'bold', tone: 'muted' }), 'Semantic, typed styling!')
 );`),
 
   DocH3('Memory Management'),
@@ -202,10 +205,10 @@ div({ 'style-layout': 'row', 'style-gap': 'small', 'style-pad': 'medium' },
   DocNote(DocStrong('Structural Generation: '), 'GIANT exhibits lower execution latency when instantiating new UI structures (Initial Render) or performing mass reordering (Reverse). Bypassing the memory allocation of a persistent Virtual DOM tree in favor of localized VNodes yields measurable execution improvements.'),
   DocNote(DocStrong('Surgical Updates: '), 'React demonstrates lower latency on highly targeted leaf updates (Append 1). React’s persistent Fiber tree allows for optimized heuristic traversal. GIANT mitigates this disparity through attribute caching and localized patching, keeping the performance delta within single-digit milliseconds.'),
 
-  p({
-    'style-tone': 'neutral', 'style-leading': 'loose', 'style-margin': 'none', 'style-pad': 'large',
-    'style-border': 'thick', 'style-radius': 'medium', 'style-weight': 'medium'
-  }, 'GIANT is NOT a toy. In DOM-heavy workloads, GIANT demonstrates lower JavaScript execution overhead in structural rendering and list operations. These results reflect its direct-DOM architecture, which avoids persistent virtual trees and synthetic event systems in favor of localized patching and native browser primitives.'),
+  p(design({
+    tone: 'neutral', leading: 'loose', margin: 'none', pad: 'large',
+    border: 'thick', radius: 'medium', weight: 'medium'
+  }), 'GIANT is NOT a toy. In DOM-heavy workloads, GIANT demonstrates lower JavaScript execution overhead in structural rendering and list operations. These results reflect its direct-DOM architecture, which avoids persistent virtual trees and synthetic event systems in favor of localized patching and native browser primitives.'),
 
 
 
@@ -497,20 +500,22 @@ export const Documentation = component(function Documentation() {
   this.state.activeTab ??= 'overview';
   const [, , Section] = SECTIONS.find(([id]) => id === this.state.activeTab) || SECTIONS[0];
 
-  return div({ 'style-layout': 'row', 'style-align': 'start', 'style-gap': 'xlarge', 'style-margin': 'inline-auto', 'style-max-width': 'xxlarge', 'style-pad-block': 'medium' },
-    nav({ 'style-position': 'sticky', 'style-inset': 'top', 'style-layout': 'stack', 'style-gap': 'small', 'style-flex': 'none', 'style-width': 'small' },
-      div({ 'style-text': 'xsmall', 'style-case': 'upper', 'style-tracking': 'wide', 'style-tone': 'muted' }, 'Contents'),
+  return div(design({ layout: 'row', align: 'start', gap: 'xlarge', margin: 'inline-auto', maxWidth: 'xxlarge', padBlock: 'medium' }),
+    nav(design({ position: 'sticky', inset: 'top', layout: 'stack', gap: 'small', flex: 'none', width: 'small' }),
+      div(design({ text: 'xsmall', case: 'upper', tracking: 'wide', tone: 'muted' }), 'Contents'),
       ...SECTIONS.map(([id, label]) => {
         const active = this.state.activeTab === id;
         return div({
-          'style-pad': 'small', 'style-radius': 'small', 'style-weight': 'bold', 'style-interactive': 'clickable', 'style-motion': 'colors',
-          'style-tone': active ? 'neutral' : 'muted',
-          'style-surface': active ? 'muted' : undefined,
+          ...design({
+            pad: 'small', radius: 'small', weight: 'bold', interactive: 'clickable', motion: 'colors',
+            tone: active ? 'neutral' : 'muted',
+            surface: active ? 'muted' : undefined
+          }),
           'aria-current': active ? 'page' : undefined,
           onclick: () => { this.state.activeTab = id; }
         }, label);
       })
     ),
-    div({ 'style-flex': 'grow', 'style-pad-block': 'xxlarge' }, Section())
+    div(design({ flex: 'grow', padBlock: 'xxlarge' }), Section())
   );
 }, 'giant-docs');

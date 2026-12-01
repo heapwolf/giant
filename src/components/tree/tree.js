@@ -1,4 +1,4 @@
-import { component, html } from '../../../giant.js';
+import { component, html, design } from '../../../giant.js';
 
 const { div, span, svg, polyline } = html;
 
@@ -10,7 +10,7 @@ const wrap = (factory, fn) => (...args) => {
 
 // the id stays on the host
 export const Tree = component.Tree(({ id, ...props }, ...children) =>
-  div({ role: 'tree', 'style-layout': 'stack', 'style-width': 'full', ...props }, ...children)
+  div({ role: 'tree' }, design({ layout: 'stack', width: 'full' }), props, ...children)
 );
 
 /**
@@ -25,14 +25,16 @@ export const Tree = component.Tree(({ id, ...props }, ...children) =>
 // TODO(style): [role="treeitem"] is not in giant.css's interactive-state role list, so rows get no hover/press tint.
 Tree.Item = wrap(div, ({ depth = 0, selected = false, disabled = false, hasChildren = false, expanded = false, onToggle, onclick, style = {}, ...rest }, children) => div(
   {
-    'style-layout': 'row',
-    'style-gap': 'small',
-    'style-pad': 'small',
-    'style-width': 'full',
-    'style-radius': 'small',
-    'style-text': 'small',
-    'style-interactive': 'clickable',
-    'style-emphasis': selected ? 'solid' : 'ghost',
+    ...design({
+      layout: 'row',
+      gap: 'small',
+      pad: 'small',
+      width: 'full',
+      radius: 'small',
+      text: 'small',
+      interactive: 'clickable',
+      emphasis: selected ? 'solid' : 'ghost'
+    }),
     ...rest,
     'data-tree-item': 'true',
     role: 'treeitem',
@@ -57,21 +59,23 @@ Tree.Item = wrap(div, ({ depth = 0, selected = false, disabled = false, hasChild
         'stroke-width': '2.5',
         'stroke-linecap': 'round',
         'stroke-linejoin': 'round',
-        'style-size': 'xsmall',
-        'style-tone': selected ? undefined : 'muted',
-        'style-motion': 'all',
+        ...design({
+          size: 'xsmall',
+          tone: selected ? undefined : 'muted',
+          motion: 'all'
+        }),
         style: { rotate: expanded ? '90deg' : '0deg' }
       },
       polyline({ points: '9 18 15 12 9 6' })
     )
-    : span({ 'style-size': 'xsmall' }),
+    : span(design({ size: 'xsmall' })),
   ...children
 ));
 
 /** The children of an expanded item. @param {boolean} [expanded=false] */
 Tree.Branch = wrap(div, ({ expanded = false, ...rest }, children) =>
-  div({ 'style-layout': 'stack', 'style-width': 'full', ...rest, role: 'group', hidden: !expanded }, ...children));
+  div(design({ layout: 'stack', width: 'full' }), rest, { role: 'group', hidden: !expanded }, ...children));
 
 // inert so clicks land on the row
 Tree.Label = wrap(span, (attrs, children) =>
-  span({ 'style-wrap': 'truncate', 'style-interactive': 'inert', ...attrs }, ...children));
+  span(design({ wrap: 'truncate', interactive: 'inert' }), attrs, ...children));

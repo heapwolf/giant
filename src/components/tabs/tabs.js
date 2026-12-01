@@ -1,4 +1,4 @@
-import { component, html, signal } from '../../../giant.js';
+import { component, html, signal, design } from '../../../giant.js';
 
 const { div, button } = html;
 
@@ -45,15 +45,17 @@ export const Tabs = component.Tabs((props, ...children) => {
   };
 
   const stateFor = (type, val) => {
-    if (type === 'list') return { 'style-layout': vertical ? 'stack' : 'inline' };
+    if (type === 'list') return design({ layout: vertical ? 'stack' : 'inline' });
     const active = isActive(val);
     const shared = { 'data-state': active ? 'active' : 'inactive', tabindex: active ? '0' : '-1' };
     if (type === 'content') return { ...shared, hidden: !active };
     return {
       ...shared,
       'aria-selected': String(active),
-      'style-tone': active ? 'neutral' : 'muted',
-      'style-emphasis': active ? 'soft' : 'ghost'
+      ...design({
+        tone: active ? 'neutral' : 'muted',
+        emphasis: active ? 'soft' : 'ghost'
+      })
     };
   };
 
@@ -108,11 +110,11 @@ export const Tabs = component.Tabs((props, ...children) => {
   return [
     { setTab, getTab: () => activeTab.value, nextTab: () => step(1), prevTab: () => step(-1) },
     div(
-      {
-        'style-layout': vertical ? 'row' : 'stack',
-        'style-align': vertical ? 'start' : undefined,
-        'style-gap': vertical ? 'medium' : undefined
-      },
+      design({
+        layout: vertical ? 'row' : 'stack',
+        align: vertical ? 'start' : undefined,
+        gap: vertical ? 'medium' : undefined
+      }),
       rest,
       { 'data-orientation': orientation, 'data-tab-type': 'root' },
       ...children.map((child) => syncNode(child))
@@ -121,7 +123,7 @@ export const Tabs = component.Tabs((props, ...children) => {
 });
 
 export const TabsList = component.TabsList((props, ...children) => div(
-  { 'style-layout': 'inline', 'style-gap': 'xsmall', 'style-pad': 'xsmall', 'style-surface': 'muted', 'style-radius': 'medium' },
+  design({ layout: 'inline', gap: 'xsmall', pad: 'xsmall', surface: 'muted', radius: 'medium' }),
   props,
   { role: 'tablist', 'data-tab-type': 'list' },
   ...children
@@ -129,24 +131,24 @@ export const TabsList = component.TabsList((props, ...children) => div(
 
 // Tone/emphasis follow the active state (set by Tabs); role="tab" + style-emphasis gives hover, focus and disabled styling.
 export const TabsTrigger = component.TabsTrigger(({ value, ...rest }, ...children) => button(
-  {
-    'style-layout': 'inline',
-    'style-pad-block': 'xsmall',
-    'style-pad-inline': 'small',
-    'style-radius': 'small',
-    'style-tone': 'muted',
-    'style-emphasis': 'ghost',
-    'style-text': 'small',
-    'style-weight': 'medium',
-    'style-wrap': 'nowrap'
-  },
+  design({
+    layout: 'inline',
+    padBlock: 'xsmall',
+    padInline: 'small',
+    radius: 'small',
+    tone: 'muted',
+    emphasis: 'ghost',
+    text: 'small',
+    weight: 'medium',
+    wrap: 'nowrap'
+  }),
   rest,
   { type: 'button', role: 'tab', 'data-tab-type': 'trigger', 'data-value': value },
   ...children
 ));
 
 export const TabsContent = component.TabsContent(({ value, ...rest }, ...children) => div(
-  { 'style-pad-block': 'small' },
+  design({ padBlock: 'small' }),
   rest,
   { role: 'tabpanel', 'data-tab-type': 'content', 'data-value': value },
   ...children
